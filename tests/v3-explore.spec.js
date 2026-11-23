@@ -12,13 +12,14 @@ test('phone Explore (V3): Pick your own, then Featured, then Planned on a comput
   expect(dom).toBe(true);
   const nav = await page.evaluate(() => {
     const n = document.querySelector('.v2nav'), cur = n.querySelector('[aria-current="page"]'), other = n.querySelector('.v2nav-b:not([aria-current="page"])');
-    const cs = (el) => getComputedStyle(el);
-    return { navBg: cs(n).backgroundColor, curBg: cs(cur).backgroundColor, curFg: cs(cur).color, curIc: cs(cur.firstElementChild).color, otherIc: cs(other.firstElementChild).color };
+    const cs = (el) => getComputedStyle(el); const navSh = cs(n).boxShadow;
+    return { navSh, navBg: cs(n).backgroundColor, curBg: cs(cur).backgroundColor, curFg: cs(cur).color, curIc: cs(cur.firstElementChild).color, otherIc: cs(other.firstElementChild).color };
   });
   expect(nav.navBg).toBe('rgb(39, 68, 144)');
+  expect(nav.navSh).not.toMatch(/0px 0px 0px 1px/);
   expect(nav.curBg).toBe('rgb(255, 255, 255)');
   expect(nav.curFg).toBe('rgb(39, 68, 144)');
-  expect(nav.curIc).toBe('rgb(31, 36, 48)');
+  expect(nav.curIc).toBe('rgb(39, 68, 144)');
   expect(nav.otherIc).toBe('rgb(255, 255, 255)');
   await ctx.close();
 });
