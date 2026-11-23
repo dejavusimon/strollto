@@ -103,45 +103,9 @@
 <div ref="{{v2.setTop}}" class="v2-top v2tour-top" style="position: absolute; left: 0; right: 0; top: 0; z-index: 30; padding: 10px 16px 10px; background: {{v2.searchBg}}; transform: {{v2.searchT}}; opacity: {{v2.searchO}}; visibility: {{v2.searchV}};"><div role="search" class="v2tour-srch" style="position: relative; border-radius: 9999px;"><label for="q-ph" class="st-sr">{{srch.label}}</label><span aria-hidden="true" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); display: flex; color: var(--muted); pointer-events: none;"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="M20 20l-4.6-4.6"></path></svg></span><input id="q-ph" ref="{{srch.setEl}}" type="search" autocomplete="off" spellcheck="false" placeholder="{{srch.placeholder}}" aria-controls="q-ph-list" onInput="{{srch.onInput}}" onKeyDown="{{srch.onKey}}" class="wq-in" style="box-sizing: border-box; width: 100%; min-height: 48px; padding: 0 48px 0 44px; border: 1.5px solid var(--border-strong); border-radius: 9999px; background: var(--canvas); color: var(--ink); font: inherit; font-size: 16px; box-shadow: {{v2.searchSh}};"><sc-if value="{{srch.q}}" hint-placeholder-val="{{false}}"><button type="button" class="st-focus" aria-label="Clear search" onClick="{{srch.clear}}" style="position: absolute; right: 2px; top: 50%; transform: translateY(-50%); display: grid; place-items: center; width: 44px; height: 44px; margin: 0; padding: 0; border: 0; border-radius: 9999px; background: transparent; color: var(--muted); cursor: pointer;"><x-import component-from-global-scope="StrollTO.Icon" name="close" size="{{n18}}"></x-import></button></sc-if></div><p role="status" class="st-sr">{{srch.status}}</p><sc-if value="{{srch.has}}" hint-placeholder-val="{{false}}"><div id="q-ph-list" aria-label="Search suggestions" class="v2q-list" data-flow="{{v2.srchFlow}}" style="position: absolute; left: 16px; right: 16px; top: calc(100% - 2px); max-height: 420px; overflow-y: auto; padding: 6px 0; border-radius: 14px; border: 1px solid var(--hairline); background: var(--surface-card); box-shadow: var(--shadow-sheet);"><sc-for list="{{srch.groups}}" as="g" hint-placeholder-count="3"><div role="group" aria-label="{{g.head}}" style="padding: 2px 0 4px;"><p aria-hidden="true" style="margin: 0; padding: 8px 16px 4px; font-size: 12px; line-height: 1.3; font-weight: 700; letter-spacing: 0.4px; text-transform: uppercase; color: var(--muted);">{{g.head}}</p><sc-for list="{{g.items}}" as="h" hint-placeholder-count="2"><button type="button" data-hit="1" class="st-focus wq" aria-label="{{h.aria}}" onClick="{{h.pick}}" style="display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; margin: 0; padding: 6px 16px; border: 0; background: transparent; color: var(--ink); font: inherit; text-align: left; cursor: pointer;"><sc-if value="{{h.thumb}}" hint-placeholder-val="{{false}}"><span aria-hidden="true" class="v2q-th"><sc-if value="{{h.hasSrc}}" hint-placeholder-val="{{true}}"><img src="{{h.src}}" alt="" draggable="false" onError="{{v2.imgErr}}"></sc-if><sc-if value="{{h.ph}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="StrollTO.PhotoPlate" scene="{{h.scene}}" src="" alt="" class-name="st-photo-fill st-photo-flush"></x-import></sc-if></span></sc-if><sc-if value="{{h.noThumb}}" hint-placeholder-val="{{true}}"><span aria-hidden="true" style="flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9999px; background: var(--primary-soft); color: var(--primary);"><x-import component-from-global-scope="StrollTO.Icon" name="{{h.icon}}" size="{{n16}}"></x-import></span></sc-if><span style="min-width: 0; display: flex; flex-direction: column; gap: 1px;"><span style="font-size: 15px; line-height: 1.3; font-weight: 600;">{{h.title}}</span><span style="font-size: 13px; line-height: 1.3; color: var(--muted);">{{h.sub}}</span></span></button></sc-for><sc-if value="{{g.more}}" hint-placeholder-val="{{false}}"><p style="margin: 0; padding: 2px 16px 6px 60px; font-size: 13px; line-height: 1.38; color: var(--muted);">{{g.moreText}}</p></sc-if></div></sc-for><sc-if value="{{srch.none}}" hint-placeholder-val="{{false}}"><p style="margin: 0; padding: 12px 16px; font-size: 15px; line-height: 1.47; color: var(--body);">{{srch.noneText}}</p></sc-if></div></sc-if></div>
 
 <sc-if value="{{v2.isExplore}}" hint-placeholder-val="{{true}}">
-<main class="v2pb" ref="{{v2.setExScroll}}" style="position: absolute; inset: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior-x: none; scrollbar-width: none; overscroll-behavior: contain; padding: var(--v2topH, 68px) 16px 0; --pb: {{v2.padBottom}}; --pg: 18px; transition: padding-top 240ms cubic-bezier(.2,.9,.3,1); display: flex; flex-direction: column; gap: 18px;">
-<sc-if value="{{v2.feat.has}}" hint-placeholder-val="{{true}}">
-<section ref="{{v2.setFeat}}" aria-labelledby="v2f-h" class="v2tour-feat" style="flex: none; display: flex; flex-direction: column; gap: 8px; transform-origin: 50% 0;">
-<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;"><h2 id="v2f-h" style="margin: 0; font-size: 20px; line-height: 1.3; font-weight: 700;">Featured</h2><x-import component-from-global-scope="StrollTO.Badge" tone="neutral">Sample picks</x-import></div>
-<div role="region" aria-roledescription="carousel" aria-label="Featured strolls, changes every 4 seconds" onMouseEnter="{{v2.feat.hold}}" onMouseLeave="{{v2.feat.release}}" onTouchStart="{{v2.feat.tStart}}" onTouchMove="{{v2.feat.tMove}}" onTouchEnd="{{v2.feat.tEnd}}" onTouchCancel="{{v2.feat.tEnd}}" style="position: relative; border-radius: 16px; overflow: hidden; background: var(--surface-strong);">
-<div ref="{{v2.feat.setTrack}}" class="v2f-track">
-<sc-for list="{{v2.feat.items}}" as="f" hint-placeholder-count="3">
-<div role="group" aria-roledescription="slide" aria-label="{{f.pos}}" style="position: relative; flex: 0 0 100%; height: 229px;">
-<img src="{{f.src}}" alt="{{f.alt}}" draggable="false" onError="{{v2.imgErr}}" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;">
-<div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(to top, rgba(14,18,28,0.85) 0%, rgba(14,18,28,0.4) 50%, rgba(14,18,28,0) 78%);"></div>
-<div style="position: absolute; left: 16px; right: 52px; bottom: 14px; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; color: #fff;">
-<span style="display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 9999px; background: rgba(255,255,255,0.94); color: var(--primary); font-size: 12px; line-height: 1.3; font-weight: 700;"><x-import component-from-global-scope="StrollTO.Icon" name="{{f.icon}}" size="{{n16}}"></x-import><span>{{f.tag}}</span></span>
-<h3 style="margin: 0; font-size: 20px; line-height: 1.2; font-weight: 700;">{{f.place}}</h3>
-<p style="margin: 0; max-width: 100%; font-size: 14px; line-height: 1.35; color: rgba(255,255,255,0.94); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{f.title}}</p>
-</div>
-<button type="button" class="st-focus" aria-label="{{f.label}}" onClick="{{f.open}}" onFocus="{{f.focus}}" style="position: absolute; inset: 0; margin: 0; padding: 0; border: 0; border-radius: 16px; background: transparent; cursor: pointer;"></button>
-</div>
-</sc-for>
-</div>
-<sc-if value="{{v2.feat.multi}}" hint-placeholder-val="{{true}}">
-<button type="button" class="st-focus v2f-arrow" aria-label="Previous featured stroll" onClick="{{v2.feat.prev}}" style="left: 4px;"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg></button>
-<button type="button" class="st-focus v2f-arrow" aria-label="Next featured stroll" onClick="{{v2.feat.next}}" style="right: 4px;"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"></path></svg></button>
-</sc-if>
-</div>
-<sc-if value="{{v2.feat.multi}}" hint-placeholder-val="{{true}}"><div ref="{{v2.feat.setDots}}" role="group" aria-label="Choose a featured stroll" style="display: flex; justify-content: center; align-items: center; margin-top: -4px;"><sc-for list="{{v2.feat.dots}}" as="d" hint-placeholder-count="3"><button type="button" data-dot="1" class="st-focus" aria-label="{{d.label}}" onClick="{{d.go}}" style="display: grid; place-items: center; width: 24px; height: 24px; margin: 0; padding: 0; border: 0; border-radius: 9999px; background: transparent; cursor: pointer;"><span class="v2f-dot"></span></button></sc-for></div></sc-if>
-<p ref="{{v2.feat.setLive}}" aria-live="polite" class="st-sr"></p>
-</section>
-</sc-if>
-
-<section aria-labelledby="v2code-h" class="v2code">
-<div style="display: flex; align-items: center; gap: 12px;"><span aria-hidden="true" class="v2code-ic"><x-import component-from-global-scope="StrollTO.Icon" name="phone" size="{{n20}}"></x-import></span><div style="flex: 1; min-width: 0;"><h2 id="v2code-h" style="margin: 0; font-size: 17px; line-height: 1.3; font-weight: 700;">Planned on a computer?</h2><p style="margin: 2px 0 0; font-size: 14px; line-height: 1.43; color: var(--body);">Bring your stroll and stops over with a code.</p></div></div>
-<div style="display: flex; gap: 8px;">
-<button type="button" class="st-btn st-btn-primary" style="flex: 1 1 0%; gap: 6px; padding: 0 10px;" aria-haspopup="dialog" onClick="{{v2.code.type}}"><x-import component-from-global-scope="StrollTO.Icon" name="chat" size="{{n18}}"></x-import><span>Type the code</span></button>
-
-</div>
-</section>
-
+<main class="v2pb {{v2.exCls}}" ref="{{v2.setExScroll}}" style="position: absolute; inset: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior-x: none; scrollbar-width: none; overscroll-behavior: contain; padding: var(--v2topH, 68px) 16px 0; --pb: {{v2.padBottom}}; --pg: 18px; transition: padding-top 240ms cubic-bezier(.2,.9,.3,1); display: flex; flex-direction: column; gap: 18px;">
 <section ref="{{v2.setQ}}" aria-labelledby="v2q-h" class="v2tour-q" style="flex: none; display: flex; flex-direction: column; gap: 14px; padding: 18px 16px 16px; border-radius: 20px; background: var(--surface-soft); box-shadow: inset 0 0 0 1px var(--hairline); overflow: hidden;">
-<div style="display: flex; align-items: baseline; justify-content: space-between; gap: 8px;"><h2 id="v2q-h" ref="{{v2.q.setTitle}}" style="margin: 0; font-size: 22px; line-height: 1.25; font-weight: 700;">Or pick your own</h2><span style="flex: none; font-size: 13px; line-height: 1.3; font-weight: 600; color: var(--muted);">{{v2.q.count}}</span></div>
+<div style="display: flex; align-items: baseline; justify-content: space-between; gap: 8px;"><h2 id="v2q-h" ref="{{v2.q.setTitle}}" style="margin: 0; font-size: 22px; line-height: 1.25; font-weight: 700;">{{v2.q.title}}</h2><span style="flex: none; font-size: 13px; line-height: 1.3; font-weight: 600; color: var(--muted);">{{v2.q.count}}</span></div>
 <div aria-hidden="true" style="display: flex; gap: 6px;"><sc-for list="{{v2.q.bars}}" as="b" hint-placeholder-count="3"><span style="flex: 1; height: 4px; border-radius: 9999px; background: {{b.bg}}; opacity: {{b.o}}; transition: background-color 300ms ease, opacity 300ms ease;"></span></sc-for></div>
 <sc-if value="{{v2.q.s0}}" hint-placeholder-val="{{true}}">
 <div ref="{{v2.q.setStep}}" class="v2-in" role="group" aria-labelledby="v2q-1" style="display: flex; flex-direction: column; gap: 12px;">
@@ -197,6 +161,42 @@
 <p style="margin: 0; font-size: 13px; line-height: 1.38; color: var(--muted);">Ranked by your interests first, then walking time and access. Your answers stay on this phone.</p>
 </section>
 </sc-if>
+
+<sc-if value="{{v2.feat.has}}" hint-placeholder-val="{{true}}">
+<section ref="{{v2.setFeat}}" aria-labelledby="v2f-h" class="v2tour-feat" style="flex: none; display: flex; flex-direction: column; gap: 8px; transform-origin: 50% 0;">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;"><h2 id="v2f-h" style="margin: 0; font-size: 20px; line-height: 1.3; font-weight: 700;">Featured</h2><x-import component-from-global-scope="StrollTO.Badge" tone="neutral">Sample picks</x-import></div>
+<div role="region" aria-roledescription="carousel" aria-label="Featured strolls, changes every 8 seconds" onMouseEnter="{{v2.feat.hold}}" onMouseLeave="{{v2.feat.release}}" onTouchStart="{{v2.feat.tStart}}" onTouchMove="{{v2.feat.tMove}}" onTouchEnd="{{v2.feat.tEnd}}" onTouchCancel="{{v2.feat.tEnd}}" style="position: relative; border-radius: 16px; overflow: hidden; background: var(--surface-strong);">
+<div ref="{{v2.feat.setTrack}}" class="v2f-track">
+<sc-for list="{{v2.feat.items}}" as="f" hint-placeholder-count="3">
+<div role="group" aria-roledescription="slide" aria-label="{{f.pos}}" style="position: relative; flex: 0 0 100%; height: 229px;">
+<img src="{{f.src}}" alt="{{f.alt}}" draggable="false" onError="{{v2.imgErr}}" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;">
+<div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(to top, rgba(14,18,28,0.85) 0%, rgba(14,18,28,0.4) 50%, rgba(14,18,28,0) 78%);"></div>
+<div style="position: absolute; left: 16px; right: 52px; bottom: 14px; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; color: #fff;">
+<span style="display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 9999px; background: rgba(255,255,255,0.94); color: var(--primary); font-size: 12px; line-height: 1.3; font-weight: 700;"><x-import component-from-global-scope="StrollTO.Icon" name="{{f.icon}}" size="{{n16}}"></x-import><span>{{f.tag}}</span></span>
+<h3 style="margin: 0; font-size: 20px; line-height: 1.2; font-weight: 700;">{{f.place}}</h3>
+<p style="margin: 0; max-width: 100%; font-size: 14px; line-height: 1.35; color: rgba(255,255,255,0.94); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{f.title}}</p>
+</div>
+<button type="button" class="st-focus" aria-label="{{f.label}}" onClick="{{f.open}}" onFocus="{{f.focus}}" style="position: absolute; inset: 0; margin: 0; padding: 0; border: 0; border-radius: 16px; background: transparent; cursor: pointer;"></button>
+</div>
+</sc-for>
+</div>
+<sc-if value="{{v2.feat.multi}}" hint-placeholder-val="{{true}}">
+<button type="button" class="st-focus v2f-arrow" aria-label="Previous featured stroll" onClick="{{v2.feat.prev}}" style="left: 4px;"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg></button>
+<button type="button" class="st-focus v2f-arrow" aria-label="Next featured stroll" onClick="{{v2.feat.next}}" style="right: 4px;"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"></path></svg></button>
+</sc-if>
+</div>
+<sc-if value="{{v2.feat.multi}}" hint-placeholder-val="{{true}}"><div ref="{{v2.feat.setDots}}" role="group" aria-label="Choose a featured stroll" style="display: flex; justify-content: center; align-items: center; margin-top: -4px;"><sc-for list="{{v2.feat.dots}}" as="d" hint-placeholder-count="3"><button type="button" data-dot="1" class="st-focus" aria-label="{{d.label}}" onClick="{{d.go}}" style="display: grid; place-items: center; width: 24px; height: 24px; margin: 0; padding: 0; border: 0; border-radius: 9999px; background: transparent; cursor: pointer;"><span class="v2f-dot"></span></button></sc-for></div></sc-if>
+<p ref="{{v2.feat.setLive}}" aria-live="polite" class="st-sr"></p>
+</section>
+</sc-if>
+
+<section aria-labelledby="v2code-h" class="v2code">
+<div style="display: flex; align-items: center; gap: 12px;"><span aria-hidden="true" class="v2code-ic"><x-import component-from-global-scope="StrollTO.Icon" name="phone" size="{{n20}}"></x-import></span><div style="flex: 1; min-width: 0;"><h2 id="v2code-h" style="margin: 0; font-size: 17px; line-height: 1.3; font-weight: 700;">Planned on a computer?</h2><p style="margin: 2px 0 0; font-size: 14px; line-height: 1.43; color: var(--body);">Bring your stroll and stops over with a code.</p></div></div>
+<div style="display: flex; gap: 8px;">
+<button type="button" class="st-btn st-btn-primary" style="flex: 1 1 0%; gap: 6px; padding: 0 10px;" aria-haspopup="dialog" onClick="{{v2.code.type}}"><x-import component-from-global-scope="StrollTO.Icon" name="chat" size="{{n18}}"></x-import><span>Type the code</span></button>
+
+</div>
+</section>
 </main>
 </sc-if>
 
@@ -368,8 +368,8 @@
 </div>
 </section>
 </sc-if>
-<nav ref="{{v2.setNav}}" aria-label="Browse strolls. Slide along it to switch." class="v2nav" style="touch-action: none; -webkit-user-select: none; user-select: none; position: absolute; left: 16px; right: 16px; bottom: {{v2.navBottom}}; z-index: 26; display: flex; align-items: center; gap: 4px; padding: 6px; border-radius: 9999px; background: var(--surface-card); box-shadow: 0 8px 24px rgba(31,36,48,0.18), 0 0 0 1px var(--hairline);">
-<span aria-hidden="true" class="v2nav-ghost" style="position: absolute; left: 0; top: 6px; width: 72px; height: 48px; border-radius: 9999px; background: var(--primary-soft); box-shadow: inset 0 0 0 1.5px var(--primary); opacity: 0; pointer-events: none; z-index: 0; transition: opacity 160ms ease;"></span><sc-for list="{{v2.tabs}}" as="t" hint-placeholder-count="3"><button type="button" class="st-focus v2nav-b" aria-label="{{t.label}}" aria-current="{{t.cur}}" onClick="{{t.go}}" style="flex: {{t.flex}}; display: inline-flex; align-items: center; justify-content: center; min-width: 48px; height: 48px; margin: 0; padding: {{t.pad}}; border: 0; border-radius: 9999px; background: {{t.bg}}; color: {{t.fg}}; font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; overflow: hidden;"><x-import component-from-global-scope="StrollTO.Icon" name="{{t.icon}}"></x-import><span class="v2nav-l" aria-hidden="true" style="max-width: {{t.labW}}; margin-left: {{t.labM}}; opacity: {{t.labO}};">{{t.label}}</span></button></sc-for>
+<nav ref="{{v2.setNav}}" aria-label="Browse strolls. Slide along it to switch." class="v2nav" style="touch-action: none; -webkit-user-select: none; user-select: none; position: absolute; left: 16px; right: 16px; bottom: {{v2.navBottom}}; z-index: 26; display: flex; align-items: center; gap: 4px; padding: 6px; border-radius: 9999px; background: {{v2.navBg}}; box-shadow: 0 8px 24px rgba(31,36,48,0.18), 0 0 0 1px var(--hairline);">
+<span aria-hidden="true" class="v2nav-ghost" style="position: absolute; left: 0; top: 6px; width: 72px; height: 48px; border-radius: 9999px; background: var(--primary-soft); box-shadow: inset 0 0 0 1.5px var(--primary); opacity: 0; pointer-events: none; z-index: 0; transition: opacity 160ms ease;"></span><sc-for list="{{v2.tabs}}" as="t" hint-placeholder-count="3"><button type="button" class="st-focus v2nav-b" aria-label="{{t.label}}" aria-current="{{t.cur}}" onClick="{{t.go}}" style="flex: {{t.flex}}; display: inline-flex; align-items: center; justify-content: center; min-width: 48px; height: 48px; margin: 0; padding: {{t.pad}}; border: 0; border-radius: 9999px; background: {{t.bg}}; color: {{t.fg}}; font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; overflow: hidden;"><span aria-hidden="true" style="display: inline-flex; color: {{t.ic}};"><x-import component-from-global-scope="StrollTO.Icon" name="{{t.icon}}"></x-import></span><span class="v2nav-l" aria-hidden="true" style="max-width: {{t.labW}}; margin-left: {{t.labM}}; opacity: {{t.labO}};">{{t.label}}</span></button></sc-for>
 </nav>
 <sc-if value="{{tour.v2Open}}" hint-placeholder-val="{{false}}">
 <div class="v2tour-block" aria-hidden="true" onClick="{{tour.blockTap}}" onPointerDown="{{tour.blockTap}}" onTouchStart="{{tour.blockTap}}" onWheel="{{tour.blockTap}}" onTouchMove="{{tour.blockTap}}"></div>
@@ -2539,7 +2539,7 @@
 </div>
 </sc-if>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"locationOn":{"editor":"boolean","default":true,"section":"Walking conditions"},"offline":{"editor":"boolean","default":false,"section":"Walking conditions"},"screen":{"editor":null},"strollId":{"editor":null},"stopIndex":{"editor":null},"banner":{"editor":null},"frameHeight":{"editor":null},"scrollToMap":{"editor":null},"scrollTarget":{"editor":null},"expanded":{"editor":null},"playing":{"editor":null},"persist":{"editor":null},"nextHref":{"editor":null},"locationHref":{"editor":null},"homeHref":{"editor":null},"links":{"editor":null},"cameraAsk":{"editor":null},"buddyUsed":{"editor":null},"landingMode":{"editor":null},"mapSel":{"editor":null},"mapStation":{"editor":null},"mapPick":{"editor":null},"mapReach":{"editor":null},"mapTransit":{"editor":null},"mapNear":{"editor":null},"mapMe":{"editor":null},"scanState":{"editor":null},"stampsDone":{"editor":null},"exInterests":{"editor":null},"exTime":{"editor":null},"exNeeds":{"editor":null},"exStation":{"editor":null},"exMe":{"editor":null},"boardSheet":{"editor":null},"missionOn":{"editor":null},"clueState":{"editor":null},"boardOpen":{"editor":null},"gettingThere":{"editor":null},"device":{"editor":null},"desktopScreen":{"editor":null},"compare":{"editor":null},"qrOpen":{"editor":null},"fromDesktop":{"editor":null},"lang":{"editor":null},"skip":{"editor":null},"order":{"editor":null},"q":{"editor":null},"planOpen":{"editor":null},"skipAsk":{"editor":null},"phoneSim":{"editor":null},"cmpAdd":{"editor":null},"mapLayers":{"editor":null},"mapPanel":{"editor":null},"mapHideFar":{"editor":null},"mapInts":{"editor":null},"mapListOpen":{"editor":null},"offTrack":{"editor":null},"demo":{"editor":null},"v2":{"editor":null},"$preview":{"width":399,"height":836}}'>
+<script type="text/x-dc" data-dc-script data-props='{"locationOn":{"editor":"boolean","default":true,"section":"Walking conditions"},"offline":{"editor":"boolean","default":false,"section":"Walking conditions"},"screen":{"editor":null},"strollId":{"editor":null},"stopIndex":{"editor":null},"banner":{"editor":null},"frameHeight":{"editor":null},"scrollToMap":{"editor":null},"scrollTarget":{"editor":null},"expanded":{"editor":null},"playing":{"editor":null},"persist":{"editor":null},"nextHref":{"editor":null},"locationHref":{"editor":null},"homeHref":{"editor":null},"links":{"editor":null},"cameraAsk":{"editor":null},"buddyUsed":{"editor":null},"v3Explore":{"editor":null},"v3NavIcons":{"editor":null},"landingMode":{"editor":null},"mapSel":{"editor":null},"mapStation":{"editor":null},"mapPick":{"editor":null},"mapReach":{"editor":null},"mapTransit":{"editor":null},"mapNear":{"editor":null},"mapMe":{"editor":null},"scanState":{"editor":null},"stampsDone":{"editor":null},"exInterests":{"editor":null},"exTime":{"editor":null},"exNeeds":{"editor":null},"exStation":{"editor":null},"exMe":{"editor":null},"boardSheet":{"editor":null},"missionOn":{"editor":null},"clueState":{"editor":null},"boardOpen":{"editor":null},"gettingThere":{"editor":null},"device":{"editor":null},"desktopScreen":{"editor":null},"compare":{"editor":null},"qrOpen":{"editor":null},"fromDesktop":{"editor":null},"lang":{"editor":null},"skip":{"editor":null},"order":{"editor":null},"q":{"editor":null},"planOpen":{"editor":null},"skipAsk":{"editor":null},"phoneSim":{"editor":null},"cmpAdd":{"editor":null},"mapLayers":{"editor":null},"mapPanel":{"editor":null},"mapHideFar":{"editor":null},"mapInts":{"editor":null},"mapListOpen":{"editor":null},"offTrack":{"editor":null},"demo":{"editor":null},"v2":{"editor":null},"$preview":{"width":399,"height":836}}'>
 var STROLL_KEY = 'strollto.prototype.v3.b3';
 // Plan code: 4 characters that carry a guided stroll and the stops left out of it, so an iPhone's home-screen app
 // (which a scanned QR can't open) can still pick up a plan from the website. Temporary, for testing only.
@@ -3372,8 +3372,8 @@ function v2ExFrame(self) {
   var ui = self.v2ui, el = ui.exEl; if (!el || !el.isConnected) return;
   var y = el.scrollTop, fe = ui.featEl, q = ui.qEl, red = v2Reduce();
   var fh = fe ? fe.offsetHeight : 1, p = v2Clamp(y / Math.max(1, fh * 0.9), 0, 1);
-  if (fe && !red) { fe.style.opacity = String(1 - p * 0.75); fe.style.transform = 'translateY(' + (y * 0.3).toFixed(1) + 'px) scale(' + (1 - p * 0.06).toFixed(3) + ')'; }
-  if (q && q.isConnected) {
+  if (fe && !red && !ui.v3ex) { fe.style.opacity = String(1 - p * 0.75); fe.style.transform = 'translateY(' + (y * 0.3).toFixed(1) + 'px) scale(' + (1 - p * 0.06).toFixed(3) + ')'; }
+  if (q && q.isConnected && !ui.v3ex) {
     if (ui.qDone) { q.style.minHeight = ''; q.style.boxShadow = ''; }
     else {
       q.style.minHeight = ''; // the section is only as tall as its content
@@ -4109,6 +4109,8 @@ function v2OvBind(self, el) {
 function v2Build(self, r) {
   var S = self.state || {}, P = self.props || {};
   var ui = self.v2ui || (self.v2ui = {});
+  var v3 = P.v3Explore !== false && P.v3Explore !== 'false', v3Blk = P.v3NavIcons === 'black';
+  ui.v3ex = v3;
   var screen = S.screen || P.screen || 'landing';
   var lm = r.lm || {}, ex = r.ex || {};
   var mode = S.v2Me && !lm.isMap && !lm.isList ? 'me' : lm.isMap ? 'map' : lm.isList ? 'list' : 'explore';
@@ -4127,10 +4129,16 @@ function v2Build(self, r) {
   // ---- bottom pill tabs: the open tab takes the room, the others shrink to icons
   var TABS = [{ k: 'explore', label: 'Explore', icon: 'globe', go: lm.toExplore }, { k: 'map', label: 'Map', icon: 'pin', go: lm.toMap }, { k: 'list', label: 'List', icon: 'layers', go: lm.toList },
     { k: 'me', label: 'Me', icon: 'user', go: function () { if (lm.isMap || lm.isList) lm.toExplore(); self.setState({ v2Me: true }); } }];
+  out.exCls = v3 ? 'v3ex' : '';
+  out.navBg = v3 ? 'var(--primary)' : 'var(--surface-card)';
   out.tabs = TABS.map(function (t) {
     var on = mode === t.k;
     return { label: t.label, icon: t.icon, cur: on ? 'page' : 'false',
-      flex: on ? '1 1 0%' : '0 0 48px', pad: on ? '0 16px' : '0', bg: on ? 'var(--primary)' : 'transparent', fg: on ? 'var(--on-primary)' : 'var(--ink)',
+      flex: on ? '1 1 0%' : '0 0 48px', pad: on ? '0 16px' : '0',
+      // V3 look: blue pill; the open tab is white with a blue label and a black icon
+      bg: v3 ? (on ? '#fff' : 'transparent') : (on ? 'var(--primary)' : 'transparent'),
+      fg: v3 ? (on ? 'var(--primary)' : 'var(--on-primary)') : (on ? 'var(--on-primary)' : 'var(--ink)'),
+      ic: v3 ? (on || v3Blk ? 'var(--ink)' : 'var(--on-primary)') : 'currentColor',
       labW: on ? '120px' : '0px', labM: on ? '8px' : '0px', labO: on ? '1' : '0',
       go: function () {
         v2LpClear(ui); if (!on && t.go) t.go();
@@ -4266,6 +4274,7 @@ function v2Build(self, r) {
   var ints = picked(ex.interests), tm = picked(ex.times), nd = picked(ex.needs);
   var summary = [ints.length ? ints.join(', ') : 'Any interest', tm.length ? tm[0] : 'Any length', nd.length ? nd.join(', ') : 'No special needs'];
   out.q = {
+    title: v3 ? 'Pick your own' : 'Or pick your own',
     s0: step === 0, s1: step === 1, s2: step === 2, done: done, asking: !done,
     count: done ? 'All set' : 'Question ' + (step + 1) + ' of 3',
     bars: [0, 1, 2].map(function (k) { return { bg: done || k <= step ? 'var(--primary)' : 'var(--hairline)', o: k === step && !done ? '0.55' : '1' }; }),
@@ -6463,7 +6472,7 @@ class Component extends DCLogic {
     // V2.5 phone app: the buddy points at the new Explore, the match cards and the tab bar
     var TOUR_V2 = [
       { t: 'Hi, I’m your walking buddy', b: 'StrollTO is the City of Toronto’s set of free, self-guided walks. Each stroll is a short route of stops, like a historic building, a mural or a park. This is the app you carry on the walk. It takes about 5 minutes. Let me show you around.' },
-      { t: 'Search or browse', b: 'Search for a place, a stroll or a stop up here. Featured picks change every few seconds: tap one to open it.', el: '.v2tour-srch' },
+      { t: 'Search or browse', b: 'Search for a place, a stroll or a stop up here. Further down, Featured picks change every few seconds: tap one to open it.', el: '.v2tour-srch' },
       { t: 'Find your match', b: 'Answer three quick questions here. Your matches come up as a stack of cards: flick the top card sideways, or use the arrows, then tap See this stroll.', el: '.v2tour-q' },
       { t: 'Bring a plan from the computer', b: 'Planned on the website? Tap Type the code and enter the 4-character code it shows.', el: '.v2code' },
       { t: 'Walk it', b: 'Press Start stroll on any stroll. I’ll see you there: I walk along with you, stop by stop.' },
