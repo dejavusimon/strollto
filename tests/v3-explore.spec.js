@@ -23,3 +23,10 @@ test('phone Explore (V3): Pick your own, then Featured, then Planned on a comput
   expect(nav.otherIc).toBe('rgb(255, 255, 255)');
   await ctx.close();
 });
+test('phone (V3): the shape that follows a slide along the tab bar has no outline', async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  const page = await ctx.newPage(); await page.goto('./?view=phone'); await page.waitForTimeout(800);
+  const sh = await page.evaluate(() => getComputedStyle(document.querySelector('.v2nav-ghost')).boxShadow);
+  expect(sh).toBe('none');
+  await ctx.close();
+});

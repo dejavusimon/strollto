@@ -369,7 +369,7 @@
 </section>
 </sc-if>
 <nav ref="{{v2.setNav}}" aria-label="Browse strolls. Slide along it to switch." class="v2nav" style="touch-action: none; -webkit-user-select: none; user-select: none; position: absolute; left: 16px; right: 16px; bottom: {{v2.navBottom}}; z-index: 26; display: flex; align-items: center; gap: 4px; padding: 6px; border-radius: 9999px; background: {{v2.navBg}}; box-shadow: {{v2.navSh}};">
-<span aria-hidden="true" class="v2nav-ghost" style="position: absolute; left: 0; top: 6px; width: 72px; height: 48px; border-radius: 9999px; background: var(--primary-soft); box-shadow: inset 0 0 0 1.5px var(--primary); opacity: 0; pointer-events: none; z-index: 0; transition: opacity 160ms ease;"></span><sc-for list="{{v2.tabs}}" as="t" hint-placeholder-count="3"><button type="button" class="st-focus v2nav-b" aria-label="{{t.label}}" aria-current="{{t.cur}}" onClick="{{t.go}}" style="flex: {{t.flex}}; display: inline-flex; align-items: center; justify-content: center; min-width: 48px; height: 48px; margin: 0; padding: {{t.pad}}; border: 0; border-radius: 9999px; background: {{t.bg}}; color: {{t.fg}}; font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; overflow: hidden;"><span aria-hidden="true" style="display: inline-flex; color: {{t.ic}};"><x-import component-from-global-scope="StrollTO.Icon" name="{{t.icon}}"></x-import></span><span class="v2nav-l" aria-hidden="true" style="max-width: {{t.labW}}; margin-left: {{t.labM}}; opacity: {{t.labO}};">{{t.label}}</span></button></sc-for>
+<span aria-hidden="true" class="v2nav-ghost" style="position: absolute; left: 0; top: 6px; width: 72px; height: 48px; border-radius: 9999px; background: var(--primary-soft); box-shadow: {{v2.ghostSh}}; opacity: 0; pointer-events: none; z-index: 0; transition: opacity 160ms ease;"></span><sc-for list="{{v2.tabs}}" as="t" hint-placeholder-count="3"><button type="button" class="st-focus v2nav-b" aria-label="{{t.label}}" aria-current="{{t.cur}}" onClick="{{t.go}}" style="flex: {{t.flex}}; display: inline-flex; align-items: center; justify-content: center; min-width: 48px; height: 48px; margin: 0; padding: {{t.pad}}; border: 0; border-radius: 9999px; background: {{t.bg}}; color: {{t.fg}}; font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; overflow: hidden;"><span aria-hidden="true" style="display: inline-flex; color: {{t.ic}};"><x-import component-from-global-scope="StrollTO.Icon" name="{{t.icon}}"></x-import></span><span class="v2nav-l" aria-hidden="true" style="max-width: {{t.labW}}; margin-left: {{t.labM}}; opacity: {{t.labO}};">{{t.label}}</span></button></sc-for>
 </nav>
 <sc-if value="{{tour.v2Open}}" hint-placeholder-val="{{false}}">
 <div class="v2tour-block" aria-hidden="true" onClick="{{tour.blockTap}}" onPointerDown="{{tour.blockTap}}" onTouchStart="{{tour.blockTap}}" onWheel="{{tour.blockTap}}" onTouchMove="{{tour.blockTap}}"></div>
@@ -4132,6 +4132,8 @@ function v2Build(self, r) {
   out.exCls = v3 ? 'v3ex' : '';
   out.navBg = v3 ? 'var(--primary)' : 'var(--surface-card)';
   // V3: no hairline ring on the blue pill (it read as a faint white border)
+  // V3: the shape that follows your finger when you slide along the menu has no outline either
+  out.ghostSh = v3 ? 'none' : 'inset 0 0 0 1.5px var(--primary)';
   out.navSh = v3 ? '0 8px 24px rgba(31,36,48,0.18)' : '0 8px 24px rgba(31,36,48,0.18), 0 0 0 1px var(--hairline)';
   out.tabs = TABS.map(function (t) {
     var on = mode === t.k;
