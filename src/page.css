@@ -97,3 +97,6 @@ html[data-view="phone"] .pg-frame { position: static; transform: none !important
 
 /* Phone app inside the website preview: no prototype bar */
 html[data-embed="1"] .pg-bar { display: none !important; }
+/* V3.5: no prototype bar on computers either (the website and the drawn phone); Start over, the tour and
+   the Website / Phone switch are small links at the bottom of You (website) and Me (phone) */
+html[data-view="computer"] .pg-bar, html[data-view="phone-framed"] .pg-bar { display: none !important; }

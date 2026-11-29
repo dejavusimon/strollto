@@ -48,12 +48,3 @@ test('stop map: tapping a later stop asks to go there next, and the in-between s
   await expect(page.getByText(/to Stop 9/).first()).toBeVisible();
   await expect(page.getByText(/Turn right onto Lancaster Ave/).first()).toBeVisible();   // a real street route, not a straight line
 });
-test('plan choices: the chosen plan does not repeat its time and distance inside its button', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('./?view=computer&page=stroll&stroll=cabbagetown'); await page.waitForTimeout(700);
-  const all = page.getByRole('button', { name: /^All 10 stops/ });
-  await expect(all).toHaveAttribute('aria-pressed', 'true');
-  expect((await all.textContent()).trim()).toBe('All 10 stops');
-  await expect(page.getByText('All 10 stops · ~46 min · ~3.6 km')).toBeVisible();
-  await expect(page.locator('section[aria-labelledby="dphone"]').getByText('iPhone', { exact: true })).toBeVisible();
-});

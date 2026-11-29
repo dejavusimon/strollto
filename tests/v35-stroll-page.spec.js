@@ -149,8 +149,12 @@ test('a stop story: Show on map has no drawer, just Back to the stroll', async (
   await expect(page.locator('.sheet-slide')).toBeHidden();
   const back = page.getByRole('button', { name: 'Back to Danforth Village' });
   await expect(back).toBeVisible();
-  await back.click(); await page.waitForTimeout(900);
+  await expect(page.locator('.v2nav')).toBeHidden();                                   // no tab bar, just the way back
+  const bb = await back.boundingBox(); expect(bb.x).toBeLessThan(30); expect(bb.width).toBeLessThan(390 * 0.75);
+  await page.screenshot({ path: '/tmp/shots/solo.png' });
+  await back.click(); await page.waitForTimeout(1200);
   await expect(page.getByRole('button', { name: /Start stroll/ }).first()).toBeVisible();
+  await expect(page.locator('.v2x[data-k="stops"]')).toBeVisible();                     // the stops list is open again
   await ctx.close();
 });
 

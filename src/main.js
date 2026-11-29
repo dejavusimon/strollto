@@ -74,7 +74,7 @@ function phoneSize() {
 
 const props = phoneView
   ? Object.assign({ v2: true, demo: true, persist: true, installed, sysBack: true, iosNative }, fullScreenPhone ? Object.assign({ bare: true, frameCss: '100%' }, phoneSize()) : { frameHeight: 812 })
-  : Object.assign({ device: 'desktop', demo: true, siteUrl: hosted ? siteUrl : '', phoneBase: siteUrl, realBrowser: true }, siteSize());
+  : Object.assign({ device: 'desktop', demo: true, persist: true, siteUrl: hosted ? siteUrl : '', phoneBase: siteUrl, realBrowser: true }, siteSize());
 
 const app = mountPrototype(frame, { props });
 
@@ -136,11 +136,14 @@ paint();
 const greetOk = !navigator.webdriver || /[?&]greet=1/.test(location.search);
 let firstOpen = false;
 try { firstOpen = localStorage.getItem('strollto.help.seen') !== '1'; } catch (e) { /* storage blocked */ }
-if (phoneView && greetOk && firstOpen && !deepLink()) prefs.buddy = true;
-// V3.5: a real phone has no prototype bar, so no Buddy switch: the buddy is on (automated tests keep it off unless ?greet=1)
-if (fullScreenPhone && greetOk) prefs.buddy = true;
+// V3.5: no prototype bar anywhere, so no Buddy switch: the buddy is on, and greets once on the first opening
+// of the website and of the phone app (automated tests keep it off unless ?greet=1)
+if (greetOk) prefs.buddy = true;
 paint();
-app.setProps({ buddyOn: prefs.buddy, greet: greetOk });
+// the website greets on its first opening only (it keeps no progress of its own, so remember it here)
+let webGreet = greetOk;
+if (!phoneView) { try { webGreet = greetOk && localStorage.getItem('strollto.greet.web') !== '1'; localStorage.setItem('strollto.greet.web', '1'); } catch (e) { /* storage blocked */ } }
+app.setProps({ buddyOn: prefs.buddy, greet: phoneView ? greetOk : webGreet });
 swBuddy.addEventListener('click', () => {
   prefs.buddy = !prefs.buddy; savePrefs(); paint();
   app.setProps({ buddyOn: prefs.buddy });
@@ -150,6 +153,18 @@ swBuddy.addEventListener('click', () => {
 
 // Website | Phone switch (computers only; never on a phone's own screen): opens the same prototype as the
 // phone app in a drawn phone, worked with the mouse. A stroll open on one side opens on the other.
+const switchView = (to) => {
+  const now = new URLSearchParams(location.search);
+  if (to === 'phone') {
+    const st = now.get('page') === 'stroll' && now.get('stroll');
+    location.href = location.pathname + '?view=phone' + (st ? '&s=' + encodeURIComponent(st) + '&from=switch' : '');
+  } else {
+    const st = now.get('s');
+    location.href = location.pathname + '?view=computer' + (st ? '&page=stroll&stroll=' + encodeURIComponent(st) : '');
+  }
+};
+// V3.5: no prototype bar on computers either; the website's You page and the drawn phone's Me page switch views
+if (!small && params.get('embed') !== '1') app.setProps({ viewSwitch: phoneView ? 'phone' : 'computer', switchView });
 const views = document.querySelector('.pg-views');
 if (views && !small && params.get('embed') !== '1') {
   views.hidden = false;
@@ -209,12 +224,12 @@ help.addEventListener('click', (e) => { if (e.target === help) showHelp(false); 
 
 // Start over: forget this browser's progress and drop any link the page was opened with.
 document.querySelectorAll('[data-restart]').forEach((b) => b.addEventListener('click', () => {
-  try { localStorage.removeItem(STORE_KEY); localStorage.removeItem(STORE_KEY + '.photos'); localStorage.removeItem('strollto.help.seen'); } catch (e) { /* storage blocked */ }
+  try { localStorage.removeItem(STORE_KEY); localStorage.removeItem(STORE_KEY + '.photos'); localStorage.removeItem('strollto.help.seen'); localStorage.removeItem('strollto.greet.web'); } catch (e) { /* storage blocked */ }
   try { window.__v2ph = null; } catch (e) { /* ignore */ }
   if (location.search && !forced) { location.href = siteUrl; return; }
   if (forced && location.search !== '?view=' + forced) history.replaceState(null, '', location.pathname + '?view=' + forced);
   app.restart();
-  if (phoneView && greetOk) { prefs.buddy = true; paint(); app.setProps({ buddyOn: true }); } // the buddy greets again after Start over
+  if (greetOk) { prefs.buddy = true; paint(); app.setProps({ buddyOn: true }); } // the buddy greets again after Start over
   showHelp(false);
 }));
 

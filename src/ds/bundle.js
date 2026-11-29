@@ -527,6 +527,9 @@
       var g = [h('circle', { key: 'h', className: 'st-cmap-hit', cx: q[0], cy: q[1], r: 22 }),
         h('circle', { key: 'c', className: cx('st-cmap-pin', big && 'is-pilot', r.id === sel && 'is-sel'), cx: q[0], cy: q[1], r: rr }),
         h('text', { key: 't', className: cx('st-cmap-pinnum', big && 'is-pilot'), x: q[0], y: q[1] + 0.5 }, String(r.count))];
+      // V3.5: a finished stroll gets a green check on the left of its number, the same size as the number's circle
+      if (r.done) g.push(h('g', { key: 'done', className: 'st-cmap-done' }, h('circle', { cx: q[0] - rr * 2 + 1, cy: q[1], r: rr }),
+        h('path', { d: 'M' + (q[0] - rr * 2 + 1 - rr * 0.42) + ' ' + q[1] + 'l' + (rr * 0.3) + ' ' + (rr * 0.32) + 'l' + (rr * 0.56) + ' ' + (-rr * 0.62) })));
       if (r.far) g.push(h('g', { key: 'far' }, h('circle', { className: 'st-cmap-far', cx: q[0] + rr - 2, cy: q[1] + rr - 2, r: 7 }), h('path', { className: 'st-cmap-farmark', d: 'M' + (q[0] + rr - 6) + ' ' + (q[1] + rr - 6) + 'l8 8' })));
       if (big && r.tag) {
         var tw = r.tag.length * 6.3 + 14;

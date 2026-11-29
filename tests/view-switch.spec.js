@@ -1,16 +1,15 @@
 import { test, expect } from '@playwright/test';
-test('computer: the Website | Phone switch opens the drawn phone and comes back, keeping the open stroll', async ({ page }) => {
+test('computer: no prototype bar; You opens the drawn phone and Me comes back to the website', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('./?view=computer&page=stroll&stroll=cabbagetown'); await page.waitForTimeout(600);
-  const sw = page.getByRole('group', { name: 'Show the prototype as' });
-  await expect(sw.getByRole('button', { name: 'Website' })).toHaveAttribute('aria-pressed', 'true');
-  await sw.getByRole('button', { name: 'Phone' }).click();
-  await expect(page).toHaveURL(/view=phone&s=cabbagetown&from=switch/);
-  await expect(page.getByRole('button', { name: /Start stroll/ }).first()).toBeVisible();
-  await expect(page.getByText('Shared with you')).toHaveCount(0);
-  await expect(sw.getByRole('button', { name: 'Phone' })).toHaveAttribute('aria-pressed', 'true');
-  await sw.getByRole('button', { name: 'Website' }).click();
-  await expect(page).toHaveURL(/view=computer&page=stroll&stroll=cabbagetown/);
+  await page.goto('./?view=computer'); await page.waitForTimeout(600);
+  await expect(page.locator('.pg-bar')).toBeHidden();
+  await page.getByRole('button', { name: /^Me:/ }).first().click(); await page.waitForTimeout(600);
+  await page.getByRole('group', { name: 'For testing' }).getByRole('button', { name: 'See the phone app' }).click();
+  await expect(page).toHaveURL(/view=phone/);
+  await expect(page.locator('.pg-bar')).toBeHidden();
+  await page.locator('.v2nav').getByRole('button', { name: 'Me' }).click(); await page.waitForTimeout(800);
+  await page.getByRole('group', { name: 'For testing' }).getByRole('button', { name: 'See the website' }).click();
+  await expect(page).toHaveURL(/view=computer/);
 });
 test('computer: the drawn phone works with a mouse (drag the match cards, wheel to scroll, hold to skip)', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });

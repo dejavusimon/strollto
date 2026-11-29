@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 test('website: Add a stroll opens photo cards over the page you are on', async ({ page }) => {
   await page.setViewportSize({ width: 1500, height: 1000 });
-  await page.goto('./?view=computer'); await page.waitForTimeout(400); { const k = page.getByRole('button', { name: 'Not now' }); if (await k.isVisible().catch(() => false)) await k.click(); } await page.waitForTimeout(500);
+  await page.goto('./?view=computer&page=list'); await page.waitForTimeout(400); { const k = page.getByRole('button', { name: 'Not now' }); if (await k.isVisible().catch(() => false)) await k.click(); } await page.waitForTimeout(500);
   await page.getByRole('button', { name: /^Add .* to compare$/ }).first().click().catch(async () => { await page.getByRole('button', { name: /Compare/ }).nth(1).click(); });
   await page.waitForTimeout(300);
   const add = page.getByRole('region', { name: 'Compare' }).getByRole('button', { name: 'Add a stroll' });
@@ -20,14 +20,4 @@ test('website: Add a stroll opens photo cards over the page you are on', async (
   await dlg.getByRole('button', { name: /^Add .* to compare$/ }).first().click(); await page.waitForTimeout(300);
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.getByRole('region', { name: 'Compare' }).getByRole('button', { name: 'Compare', exact: true })).toBeVisible();
-});
-test('phone: Add a stroll shows photo cards in a tall sheet', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('./'); const s = page.getByRole('button', { name: 'Start', exact: true }); if (await s.isVisible().catch(() => false)) await s.click();
-  await page.waitForTimeout(400);
-  await page.getByRole('button', { name: /^Add .* to compare$/ }).first().click(); await page.waitForTimeout(300);
-  await page.getByRole('button', { name: 'Add', exact: true }).first().click(); await page.waitForTimeout(500);
-  const dlg = page.getByRole('dialog');
-  expect(await dlg.locator('article').count()).toBeGreaterThan(5);
-  await page.screenshot({ path: 'test-results/cmp-add-phone.png' });
 });

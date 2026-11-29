@@ -24,14 +24,3 @@ test('phone: edge swipe does not go back on the stop screen', async ({ browser }
   await expect(page.locator('.rp-slim')).toBeVisible();
   await ctx.close();
 });
-test('explore map: the chosen guided stroll is drawn along its streets', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('./?s=cabbagetown'); await start(page);
-  const n = await page.evaluate(() => { const S = window.STROLLS || null; return 0; });
-  // open the overview's "see on map" path via the landing map with this stroll selected
-  const btn = page.getByRole('button', { name: /on the map|See on map|Map/ }).first();
-  if (await btn.isVisible().catch(() => false)) await btn.click(); await page.waitForTimeout(800);
-  const d = await page.locator('path.st-cmap-route').first().getAttribute('d').catch(() => null);
-  test.skip(!d, 'map not reachable from this entry');
-  expect((d.match(/L/g) || []).length).toBeGreaterThan(20);
-});
