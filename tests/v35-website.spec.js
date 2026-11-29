@@ -37,7 +37,8 @@ test('website List: the phone filters, and a click anywhere on a row opens the s
 test('website stroll page: gallery strip, full-screen photos on black with their own address, phone wording', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('./?view=computer&page=stroll&stroll=bloorwest'); await page.waitForTimeout(1200);
-  await expect(page.getByText('The closest subway station or bus stop to Stop 1')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Getting there' })).toHaveCount(0);           // no Getting there box on the website
+  await expect(page.getByRole('heading', { name: 'What to expect' })).toBeVisible();
   await expect(page.getByRole('link', { name: /Directions in Google Maps/ })).toBeVisible();
   await expect(page.getByRole('heading', { name: '10 stops, in walking order' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Show on map' })).toBeVisible();
