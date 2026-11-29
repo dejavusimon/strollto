@@ -2,7 +2,7 @@ name: Deploy to GitHub Pages
 
 on:
   push:
-    branches: [main, v2, v2.5, v3]
+    branches: [main, v2, v2.5, v3, v3.5]
   workflow_dispatch:
 
 permissions:
@@ -65,6 +65,18 @@ jobs:
       - run: npm run build
         working-directory: v3src
       - run: cp -r v3src/dist dist/v3
+      # V3.5: built from the v3.5 branch, published at /v3.5/
+      - uses: actions/checkout@v4
+        with:
+          ref: v3.5
+          path: v35src
+      - run: npm ci
+        working-directory: v35src
+      - run: npm test
+        working-directory: v35src
+      - run: npm run build
+        working-directory: v35src
+      - run: cp -r v35src/dist dist/v3.5
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
