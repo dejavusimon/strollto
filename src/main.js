@@ -68,7 +68,9 @@ function phoneSize() {
   // V3.5: how much screen sits below the app (iPhone home-indicator strip, browser or Android system bars).
   // When the app already stops above the system's own area, the tab bar can sit right on the app's bottom edge.
   const sh = window.screen ? Math.max(window.screen.height || 0, window.screen.width || 0) : 0; // portrait height
-  const sysBottom = sh && r.bottom ? Math.max(0, Math.round(sh - r.bottom)) : 0;
+  // The iPhone home-screen app starts below the status bar, so screen height minus the app's bottom would count the
+  // status bar as a bottom strip: there the app always reaches the bottom of the screen, under the home indicator.
+  const sysBottom = iosNative && installed ? 0 : sh && r.bottom ? Math.max(0, Math.round(sh - r.bottom)) : 0;
   return { frameWidth: Math.round(r.width) || Math.min(window.innerWidth, 560), frameHeight: Math.round(r.height) || Math.max(520, window.innerHeight - bar.offsetHeight), insetTop: 0, insetBottom, sysBottom };
 }
 
@@ -78,9 +80,9 @@ const props = phoneView
 
 const app = mountPrototype(frame, { props });
 
-let lastH = 0, lastW = 0, lastSys = -1;
+let lastH = 0, lastW = 0, lastSys = -1, lastIn = -1;
 function layout() {
-  if (fullScreenPhone) { const z = phoneSize(); if (z.frameHeight !== lastH || z.frameWidth !== lastW || z.sysBottom !== lastSys) { lastSys = z.sysBottom; lastH = z.frameHeight; lastW = z.frameWidth; app.setProps(z); } return; }
+  if (fullScreenPhone) { const z = phoneSize(); if (z.frameHeight !== lastH || z.frameWidth !== lastW || z.sysBottom !== lastSys || z.insetBottom !== lastIn) { lastSys = z.sysBottom; lastIn = z.insetBottom; lastH = z.frameHeight; lastW = z.frameWidth; app.setProps(z); } return; }
   if (!phoneView) {
     // the website fills the window under the prototype bar; narrower or shorter windows scale it down
     const z = siteSize(), k = Math.min(1, window.innerWidth / z.vw, (window.innerHeight - bar.offsetHeight) / z.vh);
