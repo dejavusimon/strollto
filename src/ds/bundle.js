@@ -29,6 +29,8 @@
     globe: ['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', 'M3 12h18', 'M12 3c2.4 2.6 3.6 5.6 3.6 9s-1.2 6.4-3.6 9c-2.4-2.6-3.6-5.6-3.6-9S9.6 5.6 12 3z'],
     star: ['M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z'],
     'star-filled': ['M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z'],
+    bookmark: ['M6.5 3.5h11v17l-5.5-4-5.5 4z'],
+    'bookmark-filled': ['M6.5 3.5h11v17l-5.5-4-5.5 4z'],
     'arrow-up': ['M12 19V5', 'M6 11l6-6 6 6'],
     user: ['M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z', 'M4.5 20a7.5 7.5 0 0 1 15 0'],
     layers: ['M12 4l9 5-9 5-9-5z', 'M3 14l9 5 9-5'],
@@ -69,7 +71,7 @@
     people: ['M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z', 'M2.5 20a6.5 6.5 0 0 1 13 0', 'M16 4.6a3.5 3.5 0 0 1 0 6.8', 'M18 14.2a6.5 6.5 0 0 1 3.5 5.8'],
     reset: ['M4.5 13a7.5 7.5 0 1 0 2.2-6.3', 'M4 4v4.5h4.5']
   };
-  var FILLED = { play: 1, 'heart-filled': 1, 'star-filled': 1 };
+  var FILLED = { play: 1, 'heart-filled': 1, 'star-filled': 1, 'bookmark-filled': 1 };
   function Icon(props) {
     // An unknown name draws nothing (and warns) instead of a pin, so a stale bundle never shows a wrong icon.
     var d = PATHS[props.name] || [];

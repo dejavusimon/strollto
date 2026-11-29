@@ -15,12 +15,12 @@ test('computer: the Website | Phone switch opens the drawn phone and comes back,
 test('computer: the drawn phone works with a mouse (drag the match cards, wheel to scroll, hold to skip)', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('./?view=phone'); await page.waitForTimeout(800);
-  for (let i = 0; i < 3; i++) { const n = page.getByRole('button', { name: /^(Next|See my matches)$/ }).first(); if (await n.isVisible().catch(() => false)) { await n.click(); await page.waitForTimeout(500); } }
+  for (let i = 0; i < 4; i++) { const n = page.getByRole('button', { name: /^(Next|See my matches)$/ }).first(); if (await n.isVisible().catch(() => false)) { await n.click(); await page.waitForTimeout(500); } }
   const top = () => page.$$eval('.v2dk', els => els.filter(e => e.getAttribute('aria-hidden') === 'false').map(e => e.querySelector('.v2dk-count').textContent).join());
-  await expect.poll(top).toBe('1 of 10');
+  await expect.poll(top).toBe('1 of 5');
   const d = await page.locator('.v2dk-deck').boundingBox();
   await page.mouse.move(d.x + d.width - 80, d.y + 200); await page.mouse.down(); await page.mouse.move(d.x + 40, d.y + 205, { steps: 10 }); await page.mouse.up();
-  await expect.poll(top).toBe('2 of 10');
+  await expect.poll(top).toBe('2 of 5');
   await page.mouse.move(d.x + 100, d.y + 100); await page.mouse.wheel(0, 300);
   await expect.poll(() => page.locator('main.v2pb').first().evaluate(m => m.scrollTop)).toBeGreaterThan(100);
   await page.goto('./?view=phone&s=cabbagetown&from=switch'); await page.waitForTimeout(600);

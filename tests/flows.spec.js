@@ -71,27 +71,36 @@ test('phone: buddy switch greets, points without covering; the bar is slim', asy
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('./');
   await expect(page.locator('#help')).toBeHidden();
-  await expect(page.getByRole('heading', { name: 'Hi, I’m your walking buddy' })).toHaveCount(0);   // off by default
+  await expect(page.getByRole('heading', { name: 'Want to take a tour of this app?' })).toHaveCount(0);   // off by default (tests skip the first-opening greeting)
   expect((await page.locator('.pg-bar').boundingBox()).height).toBeLessThanOrEqual(26);
   await expect(page.getByRole('switch', { name: 'Touches' })).toHaveCount(0);
   await page.getByRole('switch', { name: 'Buddy' }).click();
-  await expect(page.getByRole('heading', { name: 'Hi, I’m your walking buddy' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Want to take a tour of this app?' })).toBeVisible();
   await btn(page, 'Show me').click(); await page.waitForTimeout(700);
-  for (const sel of ['.v2tour-srch', '.v2tour-q', '.v2code', null, '.v2nav']) {
+  // V3.5: the buddy also opens Map, List and Me and points at each one
+  const tabs = ['Explore', 'Explore', 'Explore', 'Map', 'List', 'List', 'Me', 'Explore'];
+  for (const [k, sel] of ['.v2tour-srch', '.v2tour-q', '.v2code', '.v35tour-map', '.v35tour-list', '.v2g .v2t', '.v35tour-me', '.v2nav'].entries()) {
+    await expect(page.locator('.v2nav [aria-current="page"]')).toHaveAttribute('aria-label', tabs[k]);
     if (sel) {
       await expect(page.locator(sel + '.tour-on')).toHaveCount(1);
-      const t = await page.locator(sel).boundingBox(), b = await page.locator('.v2tour-card').boundingBox();
+      const t = await page.locator(sel + '.tour-on').boundingBox(), b = await page.locator('.v2tour-card').boundingBox();
       const overlap = Math.min(t.y + t.height, b.y + b.height) - Math.max(t.y, b.y);
       expect(overlap).toBeLessThan(12);
     }
     await page.locator('.v2tour-card').getByRole('button', { name: /^(Next|Done)$/ }).click(); await page.waitForTimeout(700);
   }
+  // V3.5: the last step asks for location, says why, and points at Featured
+  await expect(page.getByRole('heading', { name: 'Find strolls near you?' })).toBeVisible();
+  await expect(page.locator('.v2tour-card')).toContainText('never sent anywhere');
+  await expect(page.locator('.v2tour-feat.tour-on')).toHaveCount(1);
+  await page.locator('.v2tour-card').getByRole('button', { name: 'Not now' }).click(); await page.waitForTimeout(500);
   await expect(page.locator('.v2tour-card')).toHaveCount(0);
+  await expect(page.locator('#v2f-h')).toHaveText('Featured');
   const box = await page.locator('#frame').boundingBox();
   expect(box.width).toBeGreaterThan(380);
   // second opening: no greeting on the phone (first opening only)
   await page.reload(); await page.waitForTimeout(600);
-  await expect(page.getByRole('heading', { name: 'Hi, I’m your walking buddy' })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Want to take a tour of this app?' })).toHaveCount(0);
 });
 test('phone: the system Back steps back inside the app', async ({ page }) => {
   await noFonts(page);
@@ -101,6 +110,6 @@ test('phone: the system Back steps back inside the app', async ({ page }) => {
   await page.getByRole('button', { name: /See this stroll|Open/ }).first().click(); await page.waitForTimeout(500);
   await expect(page.getByRole('button', { name: /Start stroll/ }).first()).toBeVisible();
   await page.goBack(); await page.waitForTimeout(500);
-  await expect(page.getByRole('heading', { name: /What do you enjoy/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Which part of Toronto/ })).toBeVisible();
   expect(page.url()).toContain('localhost:4173');
 });

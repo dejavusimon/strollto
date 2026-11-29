@@ -1,6 +1,6 @@
 # StrollTO walk companion: notes for Claude Code
 
-**Branches:** `main` = V1 (site root), `v2` = frozen V2 (`/v2/`), `v2.5` = the user-test build (`/v2.5/`, frozen for testing), `v3` = new design work (`/v3/`). Build new features on `v3`.
+**Branches:** `main` = V1 (site root), `v2` = frozen V2 (`/v2/`), `v2.5` = the user-test build (`/v2.5/`, frozen for testing), `v3` = frozen V3 (`/v3/`), `v3.5` = new design work from the user-test feedback (`/v3.5/`). Build new features on `v3.5`; don't touch `v3`.
 
 A prototype walk companion for the City of Toronto's StrollTO self-guided strolls (TMU Master of Digital Media project with the City). People plan a stroll on the website, hand it to their phone with a QR code, then walk it on the phone. It's a static site, deployed to GitHub Pages by `.github/workflows/deploy.yml` on every push to `main`.
 
@@ -26,12 +26,12 @@ A prototype walk companion for the City of Toronto's StrollTO self-guided stroll
 ## Rules for content and design (from the team and the PRD)
 
 - Never use "ward", "BIA", "neighbourhood boundary" or "study area" in the interface. Say "shopping street" or the place name. The City's own text can keep "BIA" inside "More about this stop".
-- Marigold (the accent colour) is only for rewards and the walk buddy.
+- Marigold (the accent colour) is only for rewards, the walk buddy and the user's own things (Saved strolls and stops, badges).
 - Never invent real people's names or quotes. Sample people and posts are labelled as samples.
 - Everything must work without location, camera, the walk buddy or an account.
 - WCAG 2.1 AA, with tap targets of at least 44 px. Respect `prefers-reduced-motion`.
 - Sample and placeholder content is labelled on screen.
-- Privacy (PRD DC15): no personal data, no analytics, and location stays on the device. Progress is kept in this browser's localStorage under `strollto.prototype.v3.b3` on the v3 branch (V2.5 uses `.b25`, so the versions don't share progress).
+- Privacy (PRD DC15): no personal data, no analytics, and location stays on the device. Progress is kept in this browser's localStorage under `strollto.prototype.v35.b35` on the v3.5 branch (V3 uses `.v3.b3`, V2.5 uses `.b25`, so the versions don't share progress).
 - Don't add the City of Toronto logo or wordmark (it needs City marketing approval).
 - Stop stories are the City's StrollTO open data, word for word. "Look for" lines, titles and hooks are team drafts.
 - Photo credits are shown under each photo. Street View and some third-party photos are not cleared yet (see README).
@@ -44,4 +44,5 @@ A prototype walk companion for the City of Toronto's StrollTO self-guided stroll
 - iPhone (`iosNative` prop): our drawn edge swipe is off and the iPhone's own swipe-back uses the page history. Sideways phones show `#upright` ("Turn your phone upright"); Android also tries `screen.orientation.lock('portrait')` and the manifest says portrait. Start over also clears `strollto.help.seen`, so the phone buddy greets again.
 - No page zoom on phones: viewport `user-scalable=no` plus iPhone gesture blocking in `src/main.js`, and `touch-action: pan-x pan-y` on every element in `src/page.css` (at zero specificity, so the maps' own `touch-action: none` wins). Keep it on every element: on html/body alone it stops at the first scrolling area.
 - Prototype bar: dashed "Prototype" tag, on computers a **Website | Phone** switch (`.pg-views` in `index.html`, wired in `src/main.js`; Phone opens `?view=phone`, the drawn phone, with `&s=…&from=switch` when a stroll is open, so no "Shared with you" note; the drawn phone lets the mouse drag sideways rows), a **Buddy** switch (off every time the app opens, not remembered: `buddyOn` prop; switching on sends `tourReq`), and Start over.
+- V3.5 additions: first opening greets with the buddy ("Want to take a tour of this app?", phone only; automated tests skip it unless `?greet=1`), and the tour ends by asking to share location. Location choice is `ex.loc` ('yes'/'no') in saved progress; Explore follows it (Featured walks near you, the where question in Pick your own). Save (bookmark icon) replaces Star; stars stay for rewards.
 - `PAIR_LEGS` in the design file: street routes between every two stops of each guided stroll (City centreline, computed offline), used for skipped, jumped-to and reordered stops via `pairLeg()`.

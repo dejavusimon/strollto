@@ -12,7 +12,7 @@ test('iPhone: no drawn edge-swipe arrow; the page history goes back', async ({ b
   expect(op).toBe(0);
   await expect(page.getByRole('button', { name: /Start stroll/ }).first()).toBeVisible();   // our swipe did nothing
   await page.goBack(); await page.waitForTimeout(500);                                       // the phone's own swipe-back
-  await expect(page.getByRole('heading', { name: /What do you enjoy/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Which part of Toronto/ })).toBeVisible();
   await ctx.close();
 });
 test('phone turned sideways shows "Turn your phone upright"', async ({ browser }) => {

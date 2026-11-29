@@ -14,7 +14,7 @@ import './page.css';
 import './generated/prototype.css';
 import { mountPrototype } from './runtime/player.js';
 
-const STORE_KEY = 'strollto.prototype.v3.b3'; // V3 keeps its own progress, apart from V1, V2 and V2.5 // must match STROLL_KEY in design/Main.dc.html
+const STORE_KEY = 'strollto.prototype.v35.b35'; // V3.5 keeps its own progress, apart from V1, V2, V2.5 and V3 // must match STROLL_KEY in design/Main.dc.html
 const params = new URLSearchParams(location.search);
 const forced = params.get('view');
 const deepLink = () => ['s', 'cmp', 'screen'].some((k) => params.has(k));
@@ -127,7 +127,14 @@ const savePrefs = () => { try { localStorage.setItem(PREF_KEY, JSON.stringify(pr
 const swBuddy = document.querySelector('[data-buddy]');
 const paint = () => { swBuddy.setAttribute('aria-checked', String(prefs.buddy)); };
 paint();
-app.setProps({ buddyOn: prefs.buddy });
+// V3.5: on a phone, the first opening turns the buddy on so it can greet ("Want to take a tour of this app?").
+// Automated browser tests skip the greeting unless they ask for it with ?greet=1.
+const greetOk = !navigator.webdriver || /[?&]greet=1/.test(location.search);
+let firstOpen = false;
+try { firstOpen = localStorage.getItem('strollto.help.seen') !== '1'; } catch (e) { /* storage blocked */ }
+if (phoneView && greetOk && firstOpen && !deepLink()) prefs.buddy = true;
+paint();
+app.setProps({ buddyOn: prefs.buddy, greet: greetOk });
 swBuddy.addEventListener('click', () => {
   prefs.buddy = !prefs.buddy; savePrefs(); paint();
   app.setProps({ buddyOn: prefs.buddy });
@@ -201,6 +208,7 @@ document.querySelectorAll('[data-restart]').forEach((b) => b.addEventListener('c
   if (location.search && !forced) { location.href = siteUrl; return; }
   if (forced && location.search !== '?view=' + forced) history.replaceState(null, '', location.pathname + '?view=' + forced);
   app.restart();
+  if (phoneView && greetOk) { prefs.buddy = true; paint(); app.setProps({ buddyOn: true }); } // the buddy greets again after Start over
   showHelp(false);
 }));
 
