@@ -35,9 +35,6 @@ const siteUrl = location.origin + location.pathname.replace(/index\.html$/, '');
 const hosted = /^https?:/.test(location.protocol);
 
 document.documentElement.dataset.view = fullScreenPhone ? 'phone' : phoneView ? 'phone-framed' : 'computer';
-// V3.5: the iPhone home-screen app runs full screen (black-translucent status bar): the app fills the whole screen,
-// with a blue band behind the status bar so its white clock and icons stay readable
-if (fullScreenPhone && iosNative && installed) document.documentElement.dataset.standalone = '1';
 // Inside the website's phone preview (Tap to try) the phone app runs in a frame: no prototype bar there.
 if (params.get('embed') === '1') document.documentElement.dataset.embed = '1';
 
