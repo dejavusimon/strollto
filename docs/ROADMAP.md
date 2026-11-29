@@ -36,3 +36,46 @@ Rewrite `src/ds/bundle.js` as ES-module React components with TypeScript types (
 ## To-do (design)
 
 - Website stroll page: bring back the Community board (hidden for now, 29 Nov; turn on `web.boardOn` in `design/Main.dc.html`, left column under Plan your walk).
+
+## To-do from user-test feedback (not yet checked off)
+
+From "PP and P Feedback with screens" (By screen tab), 29 Nov: 22 open items.
+
+**Phone: Explore**
+- Make the first screen say what the app is and draw people in, e.g. a welcome line, and a subtitle saying what a place like Danforth Village is. (P1 40:16, P4 05:40)
+
+**Phone: Pick your own and matches**
+- "Under 1 hour" is hard to answer for people who don't judge walk length. (P2 05:15)
+- Browsing other strolls without search: only two matches were visible before he found the sideways cards. (P2 24:10)
+
+**Phone: Stroll page**
+- Explain local short forms like "the Don" and odd lines like "the farm on the site of Toronto's first zoo" (City text, word for word). (Pilot 2 04:15)
+- Lots of photos but unclear what to expect on the walk. (P4 13:00)
+- Seeing every stop first spoils the walk; idea: hide some stops as surprises along the way. (P4 10:40)
+
+**Phone: Getting there and getting home**
+- Show the nearest intersection at the start and end. (Pilot 2 07:10)
+- Start Getting there and getting home from the user's location, or a saved home address under Me. (Pre-pilot 21:19)
+
+**Phone: Compare**
+- The second-stroll picker is "a lot of pictures"; he lost his place. (P2 11:30)
+
+**Phone: At a stop**
+- Show other visitors' photos once you arrive, e.g. "visited by X people last week". (P4 18:40)
+- Too much to read at a stop; offer audio while walking. (P1 21:00 and 36:47, P2 21:10)
+- A photo of Tom Longboat for his stop. (P2 21:10)
+- Explain "stamp post". (P3 18:05)
+- "Wander off the route" seems odd. (P4 21:30)
+- How many stops are left: "Stop 3 done. 11 stops to go." was missed; make it prominent. (P2 22:40)
+- Losing your place: a map you can open and close without the whole page changing; always show where am I, what's next, back and forward. (Pilot 2 11:17)
+
+**Phone: Me**
+- A personal map of where you've walked, favourite walks, and a home address for nearby picks. (Pre-pilot 35:50)
+
+**Website**
+- Show distance from the user on the home page; make clear filters carry to the Map; list/map toggle on one page. (Pre-pilot 42:38)
+- Less self-serve for newcomers: a guided, personal suggestion (history, home, weather, location). (Pre-pilot 49:48)
+- Warn when reordering stops makes a big detour; planning feels too advanced. (Pre-pilot 46:30)
+
+**Closing comments (insight, no fix needed yet)**
+- People make meaning on the walk themselves, like finding Graffiti Alley; supports discovery over showing everything. (P4 32:40)
