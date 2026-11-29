@@ -103,3 +103,7 @@ html[data-view="computer"] .pg-bar, html[data-view="phone-framed"] .pg-bar { dis
 /* V3.5: iPhone Safari leaves a strip outside the pinned page (above the home indicator, and behind the status bar);
    it shows the page's own background, so give it the app's colour instead of white */
 html[data-view="phone"] { background: var(--canvas, #F4F1EA); }
+/* V3.5: iPhone home-screen app, full screen. The page reaches the very bottom of the screen (no strip under the app);
+   the top inset (behind the status bar, whose text is white in this mode) is the app's blue */
+html[data-standalone="1"], html[data-standalone="1"] body { background: var(--canvas, #F4F1EA); }
+html[data-standalone="1"] body::before { content: ''; position: fixed; left: 0; right: 0; top: 0; height: env(safe-area-inset-top, 0px); background: var(--primary, #274490); z-index: 60; pointer-events: none; }
