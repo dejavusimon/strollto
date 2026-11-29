@@ -4165,17 +4165,11 @@ class Component extends DCLogic {
     }
     // V2.5 phone app: the buddy points at the new Explore, the match cards and the tab bar
     var TOUR_V2 = [
-      { t: 'Want to take a tour of this app?', b: 'Hi, I’m your walking buddy. StrollTO is the City of Toronto’s set of free, self-guided walks: short routes of stops, like a historic building, a mural or a park. I can show you around in about a minute.' },
-      // V3.5: the tab bar first, then each tab from left to right, then how a walk goes
-      { t: 'Four tabs', b: 'Explore, Map, List and Me live down here. I’ll show you each one, from left to right.', el: '.v2nav', tab: 'explore', top: true },
-      { t: 'Explore · Featured', b: 'Featured picks change every few seconds. Swipe to flip through them, or tap one to open it.', el: '.v2f-car', tab: 'explore', top: true },
-      { t: 'Explore · Pick your own', b: 'Answer four quick questions: where, what you enjoy, how long and anything you need. Your 5 best matches come up as cards. Swipe them sideways, then tap See this stroll.', el: '.v2tour-q', tab: 'explore' },
-      { t: 'Explore · Planned on a computer?', b: 'Planned your stroll on the website? Tap Type the code and enter the 4-character code it shows.', el: '.v2code', tab: 'explore' },
+      { t: 'Want to take a tour of this app?', b: 'Hi, I’m your walking buddy. StrollTO is the City of Toronto’s set of free, self-guided walks: short routes of stops, like a historic building, a mural or a park. I can show you around in a few quick steps.' },
+      // V3.5 (Simon, 28 Nov): five steps at most: hello, Map, List, Me, then location
       { t: 'Map', b: 'Every stroll on a map of Toronto. Start from a station to see the strolls you can walk to from the subway, or show the strolls near you.', el: '.v35tour-map', tab: 'map' },
-      { t: 'List', b: 'Every stroll in one place, with photos. Use Filters to narrow them down. Press and hold a photo for a quick look.', el: '.v35tour-list', tab: 'list' },
-      { t: 'Compare two strolls', b: 'Can’t decide? Press and hold a stroll, then tap Compare with another stroll and pick a second one. You’ll see walking time, walking distance, stops and the nearest transit side by side. Every stroll page has Compare with another too.', el: '.v2g > button.v2t:nth-of-type(5)', tab: 'list' },
-      { t: 'Me', b: 'Your stroll in progress, your saved strolls, and the badges and stamps you collect. It’s kept on this phone only, with no account.', el: '.v2nav', tab: 'me' },
-      { t: 'Walk it', b: 'Open any stroll and press Start stroll. At each stop, tap Walk to the next stop, then I’m here when you arrive. You can skip a stop or end the stroll any time.', tab: 'explore', top: true }
+      { t: 'List', b: 'Every stroll in one place, with photos. Press and hold one for a quick look at its photos. Can’t decide? Tap Compare with another stroll to see two side by side.', el: '.v2g > button.v2t:nth-of-type(5)', tab: 'list' },
+      { t: 'Me', b: 'Your stroll in progress, your saved strolls, and the badges and stamps you collect. It’s kept on this phone only, with no account.', el: '.v2nav', tab: 'me' }
     ];
     // V3.5: the last step asks to share location, and says why. It only shows while that's undecided.
     var LOC_STEP = { t: 'Find strolls near you?', b: 'Share your location and I’ll show the strolls that start closest to you first. I only use it to work out how far away each stroll is. It stays on this phone and is never sent anywhere. Everything works without it too.', el: '.v2f-car', tab: 'explore', loc: true, top: true };

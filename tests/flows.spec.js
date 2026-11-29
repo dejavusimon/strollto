@@ -74,9 +74,9 @@ test('phone: no prototype bar; the buddy greets once, rings each part without co
   await expect(page.locator('.pg-bar')).toBeHidden();                       // V3.5: no prototype bar on phones
   await expect(page.getByRole('heading', { name: 'Want to take a tour of this app?' })).toBeVisible();
   await btn(page, 'Show me').click(); await page.waitForTimeout(700);
-  // V3.5 plan A: the tab bar first, then each tab left to right, then Walk it
-  const tabs = ['Explore', 'Explore', 'Explore', 'Explore', 'Map', 'List', 'List', 'Me', 'Explore'];
-  const sels = ['.v2nav', '.v2f-car', '.v2tour-q', '.v2code', '.v35tour-map', '.v35tour-list', '.v2g > button.v2t:nth-of-type(5)', '.v2nav', null];
+  // V3.5: five steps at most: hello, Map, List, Me, then location
+  const tabs = ['Map', 'List', 'Me'];
+  const sels = ['.v35tour-map', '.v2g > button.v2t:nth-of-type(5)', '.v2nav'];
   for (const [k, sel] of sels.entries()) {
     await expect(page.locator('.v2nav [aria-current="page"]')).toHaveAttribute('aria-label', tabs[k]);
     if (sel) {
