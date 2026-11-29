@@ -255,3 +255,7 @@ body { margin: 0; font-family: var(--font-sans); background: var(--canvas); colo
 
 .st-cmap-done circle { fill: #1F7A45; stroke: var(--surface-card); stroke-width: 2; }
 .st-cmap-done path { fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
+/* V3.5: which way the phone faces (set by the page from the compass) */
+.st-me-beam { display: none; transform-box: view-box; transform: rotate(var(--st-heading, 0deg)); pointer-events: none; }
+html[data-heading="1"] .st-me-beam { display: inline; }

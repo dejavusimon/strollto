@@ -30,6 +30,41 @@ const fullScreenPhone = phoneView && small;
 const iosNative = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true || params.get('app') === '1';
 
+// V3.5: which way the phone faces, for the blue beam on the map's "you" dot. It starts as soon as the walker shares
+// their location (the page calls window.__strolltoCompass). iPhone needs one tap to allow it: the share tap itself,
+// or after a reload the first tap anywhere. Nothing leaves the phone; without a compass the beam simply stays hidden.
+(function compass() {
+  let on = false, armed = false, last = null;
+  const root = document.documentElement;
+  const show = (deg) => {
+    if (deg == null || isNaN(deg)) return;
+    const d = Math.round(((deg % 360) + 360) % 360);
+    if (d === last) return; last = d;
+    root.style.setProperty('--st-heading', d + 'deg'); root.dataset.heading = '1';
+  };
+  const listen = () => {
+    if (on) return; on = true;
+    // Android Chrome: absolute alpha counts counter-clockwise from north. iPhone: webkitCompassHeading is clockwise.
+    addEventListener('deviceorientationabsolute', (e) => { if (e.absolute && e.alpha != null) show(360 - e.alpha); });
+    addEventListener('deviceorientation', (e) => {
+      if (e.webkitCompassHeading != null) show(e.webkitCompassHeading);
+      else if (e.absolute && e.alpha != null && !('ondeviceorientationabsolute' in window)) show(360 - e.alpha);
+    });
+  };
+  const needsAsk = typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function';
+  let asked = false;
+  const ask = () => { if (asked) return; asked = true; try { DeviceOrientationEvent.requestPermission().catch(() => {}); } catch (e) { /* not allowed here */ } };
+  window.__strolltoCompass = (mode) => {
+    if (typeof DeviceOrientationEvent === 'undefined') return;
+    listen();                                       // where no permission is needed, headings start arriving now
+    if (!needsAsk || asked || last != null) return;
+    if (mode !== 'auto') { ask(); return; }        // called from the walker's own tap: ask now
+    if (armed) return; armed = true;                // after a reload: ask on the first tap anywhere
+    const once = () => { removeEventListener('pointerup', once, true); if (last == null) ask(); };
+    addEventListener('pointerup', once, true);
+  };
+})();
+
 // The site's own address: QR codes and copied links point here.
 const siteUrl = location.origin + location.pathname.replace(/index\.html$/, '');
 const hosted = /^https?:/.test(location.protocol);

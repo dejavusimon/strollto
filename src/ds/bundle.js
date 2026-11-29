@@ -243,6 +243,7 @@
   var DEMO_STREETS = [[0, 86, 360, 86, 8], [0, 132, 360, 132, 10], [0, 206, 360, 206, 10], [0, 290, 360, 290, 8], [0, 500, 360, 500, 14], [40, 0, 40, 640, 10], [124, 0, 124, 640, 8], [306, 0, 306, 640, 8], [200, 206, 200, 640, 6]];
   var DEMO_LABELS = [[214, 124, 'King St E'], [140, 230, 'Front St E']];
   function pts(a) { return a.map(function (p) { return p[0] + ',' + p[1]; }).join(' '); }
+  function stBeam(x, y) { var r = 64, a = 0.56, sx = Math.sin(a) * r, cy = Math.cos(a) * r; return h('g', { key: 'mb', className: 'st-me-beam', style: { transformOrigin: x + 'px ' + y + 'px' } }, h('defs', null, h('radialGradient', { id: 'st-beam-g', cx: '50%', cy: '100%', r: '100%' }, h('stop', { offset: '0', stopColor: '#2F6FE4', stopOpacity: 0.55 }), h('stop', { offset: '1', stopColor: '#2F6FE4', stopOpacity: 0 }))), h('path', { d: 'M' + x + ' ' + y + 'L' + (x - sx) + ' ' + (y - cy) + 'A' + r + ' ' + r + ' 0 0 1 ' + (x + sx) + ' ' + (y - cy) + 'Z', fill: 'url(#st-beam-g)' })); }
   function RouteMap(props) {
     var stops = props.stops || DEMO_STOPS, legs = props.legs || DEMO_LEGS, me = props.me === undefined ? [190, 206] : props.me;
     var water = props.water !== undefined ? props.water : DEMO_WATER;
@@ -278,6 +279,7 @@
         h('path', { className: 'st-map-caution-mark', d: 'M' + c[0] + ' ' + (c[1] - 2) + 'v3' })));
     });
     if (me) {
+      kids.push(stBeam(me[0], me[1]));
       kids.push(h('circle', { key: 'mh', className: 'st-me-halo', cx: me[0], cy: me[1], r: 18 }));
       kids.push(h('circle', { key: 'm', className: 'st-me', cx: me[0], cy: me[1], r: 8 }));
     }
@@ -598,6 +600,7 @@
     }
     if (props.me) {
       var mq = P(props.me.lat, props.me.lon);
+      kids.push(stBeam(mq[0], mq[1]));
       kids.push(h('circle', { key: 'mh', className: 'st-me-halo', cx: mq[0], cy: mq[1], r: 18 }));
       kids.push(h('circle', { key: 'm', className: 'st-me', cx: mq[0], cy: mq[1], r: 8 }));
     }

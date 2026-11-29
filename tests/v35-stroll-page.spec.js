@@ -27,29 +27,40 @@ test('stroll page: wording, private property tag on the cover, Getting there kee
   await ctx.close();
 });
 
-test('ending part way: End stroll in the header, then the finish page with ways home from that stop', async ({ browser }) => {
+test('ending part way: Back from the overview asks, then the finish page with ways home from that stop', async ({ browser }) => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   const page = await ctx.newPage();
   await page.goto('./?s=danforth&from=switch'); await page.waitForTimeout(1000);
   await page.getByRole('button', { name: /Start stroll/ }).first().click(); await page.waitForTimeout(500);
   await expect(page.getByText(/press and hold the arrow to skip/)).toHaveCount(0);   // no skip tip
-  // while walking: End stroll on the left, Skip stop in the middle, I'm here on the right
+  // while walking (V3.5, 29 Nov): Previous stop on the left, Skip stop in the middle, I'm here on the right, all on screen
   await page.getByRole('button', { name: /^Walk to Stop \d+$/ }).first().click(); await page.waitForTimeout(500);
-  const row = await page.locator('.rp-walk .v35wc-b').evaluateAll((els) => els.map((e) => [e.textContent.trim(), e.getBoundingClientRect().left]));
-  expect(row.map((r) => r[0])).toEqual(['End stroll', 'Skip stop', 'I’m here']);
-  expect(row[0][1]).toBeLessThan(row[1][1]); expect(row[1][1]).toBeLessThan(row[2][1]);
+  const row = await page.locator('.rp-walk .v35wc-b').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return [e.textContent.trim(), r.left, r.right]; }));
+  expect(row.map((r) => r[0])).toEqual(['Previous stop', 'Skip stop', 'I’m here']);
+  expect(row[0][1]).toBeLessThan(row[1][1]); expect(row[1][1]).toBeLessThan(row[2][1]); expect(row[2][2]).toBeLessThanOrEqual(390 - 14);
+  // Previous stop goes back to the stop just left
+  await page.getByRole('button', { name: /^Previous stop/ }).click(); await page.waitForTimeout(600);
+  await expect(page.getByText('You’re at Stop 1', { exact: true }).first()).toBeVisible();
+  await page.getByRole('button', { name: /^Walk to Stop \d+$/ }).first().click(); await page.waitForTimeout(500);
   await page.getByRole('button', { name: 'I’m here' }).first().click(); await page.waitForTimeout(600);
-  // at a stop: no End stroll button (V3.5, 29 Nov); it lives in the walking bar only
+  // at a stop: no End stroll button
   await expect(page.locator('.v35end-pill')).toHaveCount(0);
-  await page.getByRole('button', { name: /^Walk to Stop \d+$/ }).first().click(); await page.waitForTimeout(500);
-  await page.locator('.rp-walk .v35wc-b', { hasText: 'End stroll' }).click(); await page.waitForTimeout(400);
-  const ask = page.getByRole('dialog', { name: 'End the stroll here?' });
+  // Back to the overview (no question), then Back again asks
+  await page.goBack(); await page.waitForTimeout(700);
+  await expect(page.getByRole('alertdialog')).toHaveCount(0);
+  await page.goBack(); await page.waitForTimeout(700);
+  let ask = page.getByRole('alertdialog', { name: 'Do you want to end the stroll?' });
   await expect(ask).toContainText('Stop 2 of 15');
-  const ab = await ask.boundingBox(); expect(ab.y + ab.height).toBeLessThanOrEqual(844 + 1); expect(ab.y).toBeGreaterThan(300);   // at the bottom, nothing covered
+  // tapping outside keeps you on the overview
+  await page.mouse.click(195, 60); await page.waitForTimeout(400);
+  await expect(page.getByRole('alertdialog')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /Continue at Stop 2/ }).first()).toBeVisible();
+  await page.getByRole('button', { name: 'All strolls' }).first().click(); await page.waitForTimeout(400);
+  ask = page.getByRole('alertdialog', { name: 'Do you want to end the stroll?' });
   await ask.getByRole('button', { name: 'End stroll' }).click(); await page.waitForTimeout(900);
   await expect(page.getByText('2 of 15', { exact: true }).first()).toBeVisible();
   await expect(page.getByText(/You ended at Stop 2/)).toBeVisible();
-  await expect(page.getByRole('dialog')).toHaveCount(0);                                // no pop-up any more
+  await expect(page.getByRole('alertdialog')).toHaveCount(0);                           // no pop-up any more
   const home = page.locator('section[aria-labelledby="v2home-h"]');
   await expect(home.getByRole('link', { name: /Directions home in Google Maps/ })).toHaveAttribute('href', /maps\/dir\/\?api=1/);
   await expect(home).toContainText('Or head to transit from Stop 2, Malvern Collegiate Institute');
