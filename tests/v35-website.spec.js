@@ -30,7 +30,7 @@ test('website List: the phone filters, and a click anywhere on a row opens the s
   await dlg.getByRole('button', { name: 'Art' }).click();
   await dlg.getByRole('button', { name: /^Show \d+ walks?$/ }).click(); await page.waitForTimeout(500);
   await expect(page.getByRole('button', { name: /^Filters, 1 on/ })).toBeVisible();
-  { const b = await page.locator('li.wrow').first().locator('h3').boundingBox(); await page.mouse.click(b.x + 10, b.y + b.height / 2); } await page.waitForTimeout(800);
+  { const b = await page.locator('article.wcard').first().locator('h3').boundingBox(); await page.mouse.click(b.x + 10, b.y + b.height / 2); } await page.waitForTimeout(800);
   await expect(page).toHaveURL(/page=stroll&stroll=/);
 });
 
