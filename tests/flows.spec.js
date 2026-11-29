@@ -66,41 +66,43 @@ test('phone: a QR link opens the plan and the walk can be finished', async ({ pa
   expect(errors).toEqual([]);
 });
 
-test('phone: buddy switch greets, points without covering; the bar is slim', async ({ page }) => {
+test('phone: no prototype bar; the buddy greets once, rings each part without covering it, and can be replayed from Me', async ({ page }) => {
   await noFonts(page);
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('./');
+  await page.goto('./?greet=1'); await page.waitForTimeout(900);
   await expect(page.locator('#help')).toBeHidden();
-  await expect(page.getByRole('heading', { name: 'Want to take a tour of this app?' })).toHaveCount(0);   // off by default (tests skip the first-opening greeting)
-  expect((await page.locator('.pg-bar').boundingBox()).height).toBeLessThanOrEqual(26);
-  await expect(page.getByRole('switch', { name: 'Touches' })).toHaveCount(0);
-  await page.getByRole('switch', { name: 'Buddy' }).click();
+  await expect(page.locator('.pg-bar')).toBeHidden();                       // V3.5: no prototype bar on phones
   await expect(page.getByRole('heading', { name: 'Want to take a tour of this app?' })).toBeVisible();
   await btn(page, 'Show me').click(); await page.waitForTimeout(700);
-  // V3.5: the buddy also opens Map, List and Me and points at each one
-  const tabs = ['Explore', 'Explore', 'Explore', 'Map', 'List', 'List', 'Me', 'Explore'];
-  for (const [k, sel] of ['.v2tour-srch', '.v2tour-q', '.v2code', '.v35tour-map', '.v35tour-list', '.v2g .v2t', '.v35tour-me', '.v2nav'].entries()) {
+  // V3.5 plan A: the tab bar first, then each tab left to right, then Walk it
+  const tabs = ['Explore', 'Explore', 'Explore', 'Explore', 'Map', 'List', 'List', 'Me', 'Explore'];
+  const sels = ['.v2nav', '.v2f-car', '.v2tour-q', '.v2code', '.v35tour-map', '.v35tour-list', '.v2g > button.v2t:nth-of-type(5)', '.v2nav', null];
+  for (const [k, sel] of sels.entries()) {
     await expect(page.locator('.v2nav [aria-current="page"]')).toHaveAttribute('aria-label', tabs[k]);
     if (sel) {
       await expect(page.locator(sel + '.tour-on')).toHaveCount(1);
       const t = await page.locator(sel + '.tour-on').boundingBox(), b = await page.locator('.v2tour-card').boundingBox();
       const overlap = Math.min(t.y + t.height, b.y + b.height) - Math.max(t.y, b.y);
       expect(overlap).toBeLessThan(12);
+      const top = await page.locator('.v2-top').boundingBox();             // never hidden under the search bar
+      if (sel !== '.v2nav' && tabs[k] === 'Explore') expect(t.y).toBeGreaterThanOrEqual(top.y + top.height - 2);
     }
     await page.locator('.v2tour-card').getByRole('button', { name: /^(Next|Done)$/ }).click(); await page.waitForTimeout(700);
   }
-  // V3.5: the last step asks for location, says why, and points at Featured
   await expect(page.getByRole('heading', { name: 'Find strolls near you?' })).toBeVisible();
   await expect(page.locator('.v2tour-card')).toContainText('never sent anywhere');
-  await expect(page.locator('.v2tour-feat.tour-on')).toHaveCount(1);
+  await expect(page.locator('.v2f-car.tour-on')).toHaveCount(1);
   await page.locator('.v2tour-card').getByRole('button', { name: 'Not now' }).click(); await page.waitForTimeout(500);
   await expect(page.locator('.v2tour-card')).toHaveCount(0);
   await expect(page.locator('#v2f-h')).toHaveText('Featured');
   const box = await page.locator('#frame').boundingBox();
   expect(box.width).toBeGreaterThan(380);
-  // second opening: no greeting on the phone (first opening only)
-  await page.reload(); await page.waitForTimeout(600);
+  // second opening: no greeting; Me has "Show the tour again"
+  await page.reload(); await page.waitForTimeout(800);
   await expect(page.getByRole('heading', { name: 'Want to take a tour of this app?' })).toHaveCount(0);
+  await page.locator('.v2nav').getByRole('button', { name: 'Me' }).click(); await page.waitForTimeout(500);
+  await page.getByRole('button', { name: 'Show the tour again' }).click(); await page.waitForTimeout(700);
+  await expect(page.getByRole('heading', { name: 'Want to take a tour of this app?' })).toBeVisible();
 });
 test('phone: the system Back steps back inside the app', async ({ page }) => {
   await noFonts(page);

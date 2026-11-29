@@ -56,7 +56,7 @@ test('sharing location: Featured walks near you, closest first, and Pick your ow
   const ctx = await browser.newContext(Object.assign({ permissions: ['geolocation'], geolocation: { latitude: 43.6865, longitude: -79.3125 } }, phone));
   const page = await ctx.newPage(); await page.goto('./?view=phone&greet=1'); await page.waitForTimeout(900);
   await card(page).getByRole('button', { name: 'Show me' }).click(); await page.waitForTimeout(500);
-  for (let i = 0; i < 8; i++) { await card(page).getByRole('button', { name: /^Next$/ }).click(); await page.waitForTimeout(500); }
+  for (let i = 0; i < 9; i++) { await card(page).getByRole('button', { name: /^Next$/ }).click(); await page.waitForTimeout(500); }
   await expect(page.getByRole('heading', { name: 'Find strolls near you?' })).toBeVisible();
   await card(page).getByRole('button', { name: 'Share my location' }).click(); await page.waitForTimeout(900);
   await expect(page.locator('#v2f-h')).toHaveText('Featured walks near you');

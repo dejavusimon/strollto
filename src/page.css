@@ -49,6 +49,10 @@ html[data-view="phone"] body { position: fixed; inset: 0; display: flex; flex-di
    touch-action: none (class or inline) still wins, so they keep their pinch and double-tap zoom. */
 :where(html[data-view^="phone"]), :where(html[data-view^="phone"]) * { touch-action: pan-x pan-y; }
 html[data-view="phone"] .pg-bar { position: relative; flex: none; }
+/* V3.5: on a real phone the prototype bar is hidden (Start over and the tour live at the bottom of Me);
+   the app still starts below the status bar */
+html[data-view="phone"] .pg-bar { display: none !important; }
+html[data-view="phone"] .pg-stage { padding-top: env(safe-area-inset-top, 0px) !important; }
 html[data-view="phone"] body { background: var(--canvas); }
 html[data-view="phone"] .pg-title, html[data-view="phone"] .pg-note { display: none; }
 /* phone: one slim row, as little height as possible */

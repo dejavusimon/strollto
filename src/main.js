@@ -133,6 +133,8 @@ const greetOk = !navigator.webdriver || /[?&]greet=1/.test(location.search);
 let firstOpen = false;
 try { firstOpen = localStorage.getItem('strollto.help.seen') !== '1'; } catch (e) { /* storage blocked */ }
 if (phoneView && greetOk && firstOpen && !deepLink()) prefs.buddy = true;
+// V3.5: a real phone has no prototype bar, so no Buddy switch: the buddy is on (automated tests keep it off unless ?greet=1)
+if (fullScreenPhone && greetOk) prefs.buddy = true;
 paint();
 app.setProps({ buddyOn: prefs.buddy, greet: greetOk });
 swBuddy.addEventListener('click', () => {

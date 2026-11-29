@@ -33,10 +33,17 @@ test('ending part way: End stroll in the header, then the finish page with ways 
   await page.goto('./?s=danforth&from=switch'); await page.waitForTimeout(1000);
   await page.getByRole('button', { name: /Start stroll/ }).first().click(); await page.waitForTimeout(500);
   await expect(page.getByText(/press and hold the arrow to skip/)).toHaveCount(0);   // no skip tip
-  await page.getByRole('button', { name: /^Walk to Stop \d+$/ }).first().click(); await page.getByRole('button', { name: 'I’m here' }).first().click(); await page.waitForTimeout(600);
-  await page.getByRole('button', { name: 'End stroll' }).first().click(); await page.waitForTimeout(400);
+  // while walking: End stroll on the left, Skip stop in the middle, I'm here on the right
+  await page.getByRole('button', { name: /^Walk to Stop \d+$/ }).first().click(); await page.waitForTimeout(500);
+  const row = await page.locator('.rp-walk .v35wc-b').evaluateAll((els) => els.map((e) => [e.textContent.trim(), e.getBoundingClientRect().left]));
+  expect(row.map((r) => r[0])).toEqual(['End stroll', 'Skip stop', 'I’m here']);
+  expect(row[0][1]).toBeLessThan(row[1][1]); expect(row[1][1]).toBeLessThan(row[2][1]);
+  await page.getByRole('button', { name: 'I’m here' }).first().click(); await page.waitForTimeout(600);
+  // at a stop: End stroll sits bottom left, under Buddy
+  await page.locator('.v35end-pill').click(); await page.waitForTimeout(400);
   const ask = page.getByRole('dialog', { name: 'End the stroll here?' });
   await expect(ask).toContainText('You’re at Stop 2 of 15');
+  const ab = await ask.boundingBox(); expect(ab.y + ab.height).toBeLessThanOrEqual(844 + 1); expect(ab.y).toBeGreaterThan(300);   // at the bottom, nothing covered
   await ask.getByRole('button', { name: 'End stroll' }).click(); await page.waitForTimeout(900);
   await expect(page.getByText('2 of 15', { exact: true }).first()).toBeVisible();
   await expect(page.getByText(/You ended at Stop 2/)).toBeVisible();
@@ -45,7 +52,13 @@ test('ending part way: End stroll in the header, then the finish page with ways 
   await expect(home.getByRole('link', { name: /Directions home in Google Maps/ })).toHaveAttribute('href', /maps\/dir\/\?api=1/);
   await expect(home).toContainText('Or head to transit from Stop 2, Malvern Collegiate Institute');
   await expect(home.getByRole('link', { name: /Find the nearest bus stop/ })).toHaveAttribute('href', /bus\+stop\/@43\.68/);
-  await expect(page.getByRole('button', { name: 'Back to all strolls' })).toBeVisible();
+  // Back to all strolls: under Getting home, light blue, opens the List as it first opens
+  const back = page.getByRole('button', { name: 'Back to all strolls' });
+  const hb = await home.boundingBox(), bb = await back.boundingBox();
+  expect(bb.y).toBeGreaterThan(hb.y + hb.height - 2);
+  expect(await back.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe('rgb(230, 235, 245)');
+  await back.click(); await page.waitForTimeout(800);
+  await expect(page.locator('.v2nav [aria-current="page"]')).toHaveAttribute('aria-label', 'List');
   await ctx.close();
 });
 
@@ -98,7 +111,7 @@ test('Save replaces Star; compare sheet: From you, nearest transit, column divid
   await expect(sheet.getByText(/Not a route from where you are/)).toBeVisible();
   await expect(sheet.getByRole('button', { name: 'Explore Danforth Village' })).toBeVisible();
   await expect(sheet.getByRole('button', { name: 'Explore Guildwood Village' })).toBeVisible();
-  const lines = await sheet.locator('.v35cmp-row[data-vals="1"]').evaluateAll((els) => els.map((e) => { const a = getComputedStyle(e, '::after'); return a.content !== 'none' && parseFloat(a.top) > 0 && parseFloat(a.bottom) > 0; }));
+  const lines = await sheet.locator('.v35cmp-row[data-vals="1"] dd').evaluateAll((els) => els.map((e) => { const a = getComputedStyle(e, '::after'); return a.content !== 'none' && a.width === '1px'; }));
   expect(lines.length).toBeGreaterThan(4); expect(lines.every(Boolean)).toBe(true);
   await expect(sheet.getByText('Walking distance')).toBeVisible();
   await ctx.close();
@@ -115,4 +128,38 @@ test('walking: the green banner fills with progress and stays readable', async (
   expect(w).toBe('33%');
   const ink = await st.evaluate((el) => getComputedStyle(el).color);
   expect(ink).toBe('rgb(31, 94, 58)');
+});
+
+test('Map: Start from a station and Strolls near me fill the width', async ({ browser }) => {
+  for (const w of [360, 390, 430]) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: 844 }, hasTouch: true, isMobile: true });
+    const page = await ctx.newPage(); await page.goto('./?screen=map'); await page.waitForTimeout(900);
+    const row = await page.locator('.v35tour-map').boundingBox(), last = await page.locator('.v35tour-map .map-mode').last().boundingBox();
+    expect(Math.abs((last.x + last.width) - (row.x + row.width))).toBeLessThan(2);
+    await ctx.close();
+  }
+});
+
+test('a stop story: Show on map has no drawer, just Back to the stroll', async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  const page = await ctx.newPage(); await page.goto('./?s=danforth&from=switch'); await page.waitForTimeout(1000);
+  await page.locator('.v2sum-b[data-k="stops"]').click(); await page.waitForTimeout(600);
+  await page.locator('.v35stop-b', { hasText: 'Fire Station 226' }).click(); await page.waitForTimeout(600);
+  await page.getByRole('button', { name: 'Show on map' }).click(); await page.waitForTimeout(1200);
+  await expect(page.locator('.sheet-slide')).toBeHidden();
+  const back = page.getByRole('button', { name: 'Back to Danforth Village' });
+  await expect(back).toBeVisible();
+  await back.click(); await page.waitForTimeout(900);
+  await expect(page.getByRole('button', { name: /Start stroll/ }).first()).toBeVisible();
+  await ctx.close();
+});
+
+test('List: the fan on the first row is never under the search bar', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('./?view=phone&screen=list'); await page.waitForTimeout(1200);
+  const t = page.locator('.v2t[data-tile="bloorwest"]').first(), bb = await t.boundingBox();
+  await page.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2); await page.mouse.down(); await page.waitForTimeout(700); await page.mouse.up(); await page.waitForTimeout(1200);
+  const top = await page.locator('.v2-top').boundingBox();
+  const fanTop = await page.$$eval('.v35fan img', (els) => Math.min(...els.map((e) => e.getBoundingClientRect().top)));
+  expect(fanTop).toBeGreaterThanOrEqual(top.y + top.height - 4);
 });
