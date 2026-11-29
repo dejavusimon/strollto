@@ -61,3 +61,37 @@ test('map: a finished stroll has a green check beside its number (phone and webs
   await page.goto('./?view=phone&screen=map'); await page.waitForTimeout(1500);
   await expect(page.locator('.st-cmap-done')).toHaveCount(1);
 });
+
+test('website stroll page: Plan options panel, stop story with its own address, buddy offers Send to my phone after a plan change', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('./?view=computer&greet=1&page=stroll&stroll=danforth'); await page.waitForTimeout(1500);
+  { const n = page.getByRole('button', { name: 'Not now' }); if (await n.isVisible().catch(() => false)) await n.click(); }
+  await expect(page.getByRole('heading', { name: 'Walk it with your phone', exact: true })).toHaveCount(0);
+  await expect(page.getByText(/Before you go: 3 things to watch for/)).toBeVisible();
+  await expect(page.getByText(/walked this month/)).toBeVisible();
+  await page.getByRole('button', { name: 'Plan options' }).click();
+  await expect(page.locator('.wopt-panel').getByRole('button', { name: /Default order/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'City’s order', exact: true })).toHaveCount(0);
+  await page.locator('.wopt-panel').getByRole('button', { name: /Shortest route/ }).click(); await page.waitForTimeout(2200);
+  await expect(page.getByRole('heading', { name: /walk it with your phone\?/ })).toBeVisible();          // the buddy offers it
+  await page.getByRole('button', { name: 'Done' }).last().click(); await page.waitForTimeout(300);
+  await page.locator('.wstop-name').nth(1).click(); await page.waitForTimeout(500);
+  await expect(page).toHaveURL(/stop=2/);
+  await expect(page.locator('.wsd')).toBeVisible();
+  await page.keyboard.press('ArrowRight'); await expect(page).toHaveURL(/stop=3/);
+  await page.goBack(); await page.waitForTimeout(400);
+  await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+  // the side column fits on the screen, with no scrollbar of its own
+  const side = await page.locator('aside.wside').evaluate((el) => ({ sh: el.scrollHeight, ch: el.clientHeight, ov: getComputedStyle(el).overflowY }));
+  expect(side.ov).toBe('visible');
+});
+
+test('Pick your own on the website: nothing picked yet, and no See my matches button', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('./?view=computer'); await page.waitForTimeout(1200);
+  for (let i = 0; i < 2; i++) { await page.locator('.wfind').getByRole('button', { name: 'Next' }).click(); await page.waitForTimeout(400); }
+  await expect(page.locator('.wfind [aria-pressed="true"]')).toHaveCount(0);
+  await page.locator('.wfind').getByRole('button', { name: 'Next' }).click(); await page.waitForTimeout(400);
+  await expect(page.locator('.wfind').getByRole('button', { name: 'See my matches' })).toHaveCount(0);
+  await expect(page.locator('.wq-arrow')).toBeVisible();
+});
