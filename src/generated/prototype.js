@@ -4321,6 +4321,14 @@ class Component extends DCLogic {
       catch (e) { done(null); }
     };
     self._locDecide = locDecide;
+    // V3.5 (29 Nov): on every opening after the first, ask for location again (the browser only shows its prompt while
+    // the choice is still open; a block in settings stays a block). Automated tests skip this.
+    if (!self._geoBoot && EX.loc && typeof navigator !== 'undefined' && navigator.geolocation && !navigator.webdriver) {
+      self._geoBoot = true;
+      setTimeout(function () {
+        try { navigator.geolocation.getCurrentPosition(function (pos) { var me0 = { lat: pos.coords.latitude, lon: pos.coords.longitude }; self.setState(function (st) { return { ex: Object.assign({}, st.ex || {}, { loc: 'yes', me: me0, meErr: null }) }; }, function () { self.store(); }); if (window.__strolltoCompass) window.__strolltoCompass('auto'); }, function () {}, { timeout: 10000, maximumAge: 60000 }); } catch (e) {}
+      }, 600);
+    }
     var tSolo = !!S.tourSolo && !!tCur && !!tCur.loc;
     var tour = {
       buddy: isDesktop && buddyOn, open: tOn && isDesktop && buddyOn, pOpen: tOn && phoneApp && buddyOn && !P.v2, v2Open: tOn && phoneApp && buddyOn && !!P.v2,
@@ -4994,7 +5002,18 @@ class Component extends DCLogic {
             box.__meRun = run; run();
             if (!box.__meRO && typeof ResizeObserver !== 'undefined') { box.__meRO = true; try { new ResizeObserver(function () { setTimeout(function () { if (box.__meRun) box.__meRun(); }, 0); }).observe(box); } catch (e) {} }
           },
-          recenter: function (e) { if (e && e.stopPropagation) e.stopPropagation(); var B0 = self.rmBase || { x: 0, y: 0 }; self.rmT = { x: B0.x, y: B0.y, k: 1 }; if (self.rmEl) { self.rmEl.style.transition = 'transform 240ms ease'; self.rmEl.style.transform = B0.x || B0.y ? 'translate(' + B0.x + 'px,' + B0.y + 'px)' : ''; setTimeout(function () { if (self.rmEl) self.rmEl.style.transition = ''; }, 260); } self.setState({ rmMoved: false }); },
+          recenter: function (e) { if (e && e.stopPropagation) e.stopPropagation(); var B0 = self.rmBase || { x: 0, y: 0 }; self.rmT = { x: B0.x, y: B0.y, k: 1 }; if (self.rmEl) { self.rmEl.style.transition = 'transform 240ms ease'; self.rmEl.style.transform = B0.x || B0.y ? 'translate(' + B0.x + 'px,' + B0.y + 'px)' : ''; setTimeout(function () { if (self.rmEl) self.rmEl.style.transition = ''; }, 260); } self.setState({ rmMoved: false }); 
+            // V3.5 (29 Nov): the same tap asks for the walker's real location (the phone shows its own prompt the first time)
+            if (typeof window !== 'undefined' && window.__strolltoCompass) window.__strolltoCompass();
+            var say2 = function (m) { self.setState({ rmLocMsg: m }); if (self.rmLocT) clearTimeout(self.rmLocT); self.rmLocT = setTimeout(function () { self.setState({ rmLocMsg: '' }); }, 5000); };
+            var geo2 = typeof navigator !== 'undefined' ? navigator.geolocation : null; if (!geo2) return;
+            try { geo2.getCurrentPosition(function (pos) {
+              var me = { lat: pos.coords.latitude, lon: pos.coords.longitude, acc: pos.coords.accuracy };
+              self.setState({ mapMe: me }); var q = stB.proj ? stB.proj(me.lat, me.lon) : null;
+              if (q && (q[0] < -360 || q[0] > 720 || q[1] < -360 || q[1] > 1000)) say2('You’re away from this stroll, so your dot is off this map.');
+            }, function (err) { say2(err && err.code === 1 ? 'Location is blocked. Allow it for this site in your browser or phone settings.' : 'Couldn’t find your location. Try again in a moment.'); },
+            { enableHighAccuracy: true, timeout: 10000, maximumAge: 15000 }); } catch (e3) {}
+          },
           panDown: function (e) {
             if (e.target && e.target.closest && e.target.closest('button')) return;
             self.rmP = self.rmP || {}; self.rmP[e.pointerId] = { x: e.clientX, y: e.clientY };
