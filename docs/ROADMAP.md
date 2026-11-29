@@ -32,3 +32,7 @@ Rewrite `src/ds/bundle.js` as ES-module React components with TypeScript types (
 - Photo permissions, or replacement team photos, for the Street View and third-party images.
 - A licence for the code, and attribution for the City data under the Open Government Licence – Toronto.
 - An accessibility audit with screen readers on iOS and Android.
+
+## To-do (design)
+
+- Website stroll page: bring back the Community board (hidden for now, 29 Nov; turn on `web.boardOn` in `design/Main.dc.html`, left column under Plan your walk).

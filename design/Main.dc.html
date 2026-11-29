@@ -2385,7 +2385,7 @@
 </sc-for>
 </ol>
 </section>
-<sc-if value="{{board.has}}" hint-placeholder-val="{{false}}">
+<sc-if value="{{web.boardOn}}" hint-placeholder-val="{{false}}">
 <section aria-labelledby="dboard" style="display: flex; flex-direction: column; gap: 12px;">
 <h2 id="dboard" style="margin: 0; font-size: 18px; line-height: 1.33; font-weight: 700;">Community board</h2>
 <div style="display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 20px 14px 14px; border-radius: 14px; background: var(--surface-strong);">
@@ -6966,7 +6966,7 @@ class Component extends DCLogic {
     var tSolo = !!S.tourSolo && !!tCur && !!tCur.loc;
     var tour = {
       buddy: isDesktop && buddyOn, open: tOn && isDesktop && buddyOn, pOpen: tOn && phoneApp && buddyOn && !P.v2, v2Open: tOn && phoneApp && buddyOn && !!P.v2,
-      dots: tCur && tCur.loc ? [] : TOUR.map(function (x, k) { return { on: k === tStep ? '1' : '0' }; }), insetB: (P.insetBottom || 0) + 'px', left: tCur && tCur.side ? '480px' : '40px', right: isDesktop && dScreen === 'map' ? '84px' : '40px', rest: isDesktop && (dScreen === 'home' || dScreen === 'stroll') && !tOn && buddyOn && !S.sendOpen, restLabel: dScreen === 'stroll' ? 'Done planning? Send to my phone' : 'Show me around', badge: isDesktop && dScreen === 'stroll' && !!S.sendBadge && !S.sendOpen, openStr: tOn || (dScreen === 'stroll' && !!S.sendOpen) ? 'true' : 'false',
+      dots: tCur && tCur.loc ? [] : TOUR.map(function (x, k) { return { on: k === tStep ? '1' : '0' }; }), insetB: (P.insetBottom || 0) + 'px', left: tCur && tCur.side ? '480px' : '40px', right: isDesktop && dScreen === 'map' ? '84px' : '40px', rest: isDesktop && (dScreen === 'home' || dScreen === 'stroll') && !tOn && buddyOn && !S.sendOpen, restLabel: dScreen === 'stroll' ? 'Done planning? Send to your phone' : 'Show me around', badge: isDesktop && dScreen === 'stroll' && !!S.sendBadge && !S.sendOpen, openStr: tOn || (dScreen === 'stroll' && !!S.sendOpen) ? 'true' : 'false',
       buddyLabel: tOn ? 'Walking buddy: close the how-to' : 'Walking buddy: how to try the prototype',
       count: tCur ? (tStep === 0 || tSolo ? 'Walking buddy (sample)' : 'Step ' + tStep + ' of ' + (TOUR.length - 1)) : '',
       title: tCur ? tCur.t : '', body: tCur ? tCur.b : '', note: tCur && tCur.n ? tCur.n : '', hasNote: !!(tCur && tCur.n),
@@ -7282,6 +7282,7 @@ class Component extends DCLogic {
     var sumW = s.summary || [];
     web.glance = [{ icon: 'clock', v: (sumW[0] ? sumW[0].value : walkText(s)), l: ' of walking' }, { icon: 'route', v: sumW[1] ? sumW[1].value : s.distance, l: '' }, { icon: 'pin', v: sumW[2] ? sumW[2].value : s.stops.length + ' stops', l: '' }];
     web.walkedN = v2Walked(s.id).n;
+    web.boardOn = false; // V3.5 (Simon, 29 Nov): Community board hidden on the website for now; to-do: bring it back
     // the side column stays on screen; if it is taller than the window it scrolls with the page until its end shows (no inner scrollbar)
     web.setSide = function (el) { if (!el) return; var fit = function () { var m = el.closest('main'); if (!m) return; var t = Math.min(-8, m.clientHeight - el.offsetHeight - 32); el.style.top = t + 'px'; }; fit(); requestAnimationFrame(fit); setTimeout(fit, 400); };
     var cautW = (STROLL_BY[s.id] || s).cautions || [];
