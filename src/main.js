@@ -65,7 +65,11 @@ function phoneSize() {
   const probe = document.getElementById('inset-probe');
   const insetBottom = probe ? parseFloat(getComputedStyle(probe).paddingBottom) || 0 : 0;
   const r = frame.getBoundingClientRect();
-  return { frameWidth: Math.round(r.width) || Math.min(window.innerWidth, 560), frameHeight: Math.round(r.height) || Math.max(520, window.innerHeight - bar.offsetHeight), insetTop: 0, insetBottom };
+  // V3.5: how much screen sits below the app (iPhone home-indicator strip, browser or Android system bars).
+  // When the app already stops above the system's own area, the tab bar can sit right on the app's bottom edge.
+  const sh = window.screen ? Math.max(window.screen.height || 0, window.screen.width || 0) : 0; // portrait height
+  const sysBottom = sh && r.bottom ? Math.max(0, Math.round(sh - r.bottom)) : 0;
+  return { frameWidth: Math.round(r.width) || Math.min(window.innerWidth, 560), frameHeight: Math.round(r.height) || Math.max(520, window.innerHeight - bar.offsetHeight), insetTop: 0, insetBottom, sysBottom };
 }
 
 const props = phoneView
@@ -74,9 +78,9 @@ const props = phoneView
 
 const app = mountPrototype(frame, { props });
 
-let lastH = 0, lastW = 0;
+let lastH = 0, lastW = 0, lastSys = -1;
 function layout() {
-  if (fullScreenPhone) { const z = phoneSize(); if (z.frameHeight !== lastH || z.frameWidth !== lastW) { lastH = z.frameHeight; lastW = z.frameWidth; app.setProps(z); } return; }
+  if (fullScreenPhone) { const z = phoneSize(); if (z.frameHeight !== lastH || z.frameWidth !== lastW || z.sysBottom !== lastSys) { lastSys = z.sysBottom; lastH = z.frameHeight; lastW = z.frameWidth; app.setProps(z); } return; }
   if (!phoneView) {
     // the website fills the window under the prototype bar; narrower or shorter windows scale it down
     const z = siteSize(), k = Math.min(1, window.innerWidth / z.vw, (window.innerHeight - bar.offsetHeight) / z.vh);

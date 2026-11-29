@@ -4254,7 +4254,10 @@ function v2Build(self, r) {
   out.setNav = function (el) { if (el) v2NavBind(self, el); };
   out.navHide = busy && !!S.sheetFull;
   var P2 = self.props || {}, inB = P2.bare ? Number(P2.insetBottom || 0) : 0;
-  var navB = P2.bare ? (inB >= 20 ? 18 : 34) : 14; ui.navB = navB;
+  // V3.5 (Simon, 28 Nov): on a real phone the tab bar sits right on the app's bottom edge, just above the system's own
+  // area (iPhone home indicator, Android navigation bar). If the app runs under that area, lift the bar clear of it.
+  var sysB = P2.bare ? Number(P2.sysBottom || 0) : 0;
+  var navB = P2.bare ? Math.max(0, Math.round(inB - sysB)) : 14; ui.navB = navB;
   out.navBottom = navB + 'px'; out.padBottom = (navB + 98) + 'px'; out.cardBottom = (navB + 68) + 'px';
 
   // ---- Featured: one picture-first card at a time, every 4 s, with arrows and dots
