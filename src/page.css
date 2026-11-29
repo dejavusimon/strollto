@@ -100,3 +100,6 @@ html[data-embed="1"] .pg-bar { display: none !important; }
 /* V3.5: no prototype bar on computers either (the website and the drawn phone); Start over, the tour and
    the Website / Phone switch are small links at the bottom of You (website) and Me (phone) */
 html[data-view="computer"] .pg-bar, html[data-view="phone-framed"] .pg-bar { display: none !important; }
+/* V3.5: iPhone Safari leaves a strip outside the pinned page (above the home indicator, and behind the status bar);
+   it shows the page's own background, so give it the app's colour instead of white */
+html[data-view="phone"] { background: var(--canvas, #F4F1EA); }

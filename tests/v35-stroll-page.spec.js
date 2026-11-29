@@ -39,10 +39,12 @@ test('ending part way: End stroll in the header, then the finish page with ways 
   expect(row.map((r) => r[0])).toEqual(['End stroll', 'Skip stop', 'I’m here']);
   expect(row[0][1]).toBeLessThan(row[1][1]); expect(row[1][1]).toBeLessThan(row[2][1]);
   await page.getByRole('button', { name: 'I’m here' }).first().click(); await page.waitForTimeout(600);
-  // at a stop: End stroll sits bottom left, under Buddy
-  await page.locator('.v35end-pill').click(); await page.waitForTimeout(400);
+  // at a stop: no End stroll button (V3.5, 29 Nov); it lives in the walking bar only
+  await expect(page.locator('.v35end-pill')).toHaveCount(0);
+  await page.getByRole('button', { name: /^Walk to Stop \d+$/ }).first().click(); await page.waitForTimeout(500);
+  await page.locator('.rp-walk .v35wc-b', { hasText: 'End stroll' }).click(); await page.waitForTimeout(400);
   const ask = page.getByRole('dialog', { name: 'End the stroll here?' });
-  await expect(ask).toContainText('You’re at Stop 2 of 15');
+  await expect(ask).toContainText('Stop 2 of 15');
   const ab = await ask.boundingBox(); expect(ab.y + ab.height).toBeLessThanOrEqual(844 + 1); expect(ab.y).toBeGreaterThan(300);   // at the bottom, nothing covered
   await ask.getByRole('button', { name: 'End stroll' }).click(); await page.waitForTimeout(900);
   await expect(page.getByText('2 of 15', { exact: true }).first()).toBeVisible();

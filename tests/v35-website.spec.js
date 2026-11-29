@@ -93,5 +93,7 @@ test('Pick your own on the website: nothing picked yet, and no See my matches bu
   await expect(page.locator('.wfind [aria-pressed="true"]')).toHaveCount(0);
   await page.locator('.wfind').getByRole('button', { name: 'Next' }).click(); await page.waitForTimeout(400);
   await expect(page.locator('.wfind').getByRole('button', { name: 'See my matches' })).toHaveCount(0);
-  await expect(page.locator('.wq-arrow')).toBeVisible();
+  await expect(page.locator('.wq-set')).toBeVisible();
+  await expect(page.locator('.wfind').getByRole('button', { name: 'Skip' })).toHaveCount(0);
+  await page.locator('.wfind').getByRole('button', { name: 'Change' }).click(); await expect(page.locator('.wfind')).toContainText('Question 1 of 4');
 });
