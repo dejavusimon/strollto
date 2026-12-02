@@ -22,7 +22,19 @@ test('first opening: the buddy offers a tour; Not now still asks for location; n
   await expect(page.getByRole('heading', { name: /Which part of Toronto/ })).toBeVisible();
   const chip = await page.locator('[aria-labelledby="v2q-0"]').getByRole('button', { name: 'Downtown', exact: true }).boundingBox();
   expect(chip.y + chip.height).toBeLessThan(844 - 90);
-  await page.locator('[aria-labelledby="v2q-0"]').getByRole('button', { name: 'Scarborough', exact: true }).click();
+  // V3.5: areas are multi-select; Anywhere clears them and stays on its own
+  const wq = page.locator('[aria-labelledby="v2q-0"]');
+  await expect(page.locator('#v2q-0')).toContainText('Pick any');
+  await wq.getByRole('button', { name: 'Downtown', exact: true }).click();
+  await wq.getByRole('button', { name: 'Scarborough', exact: true }).click();
+  await expect(wq.getByRole('button', { name: 'Downtown', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(wq.getByRole('button', { name: 'Scarborough', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await wq.getByRole('button', { name: 'Anywhere', exact: true }).click();
+  await expect(wq.getByRole('button', { name: 'Anywhere', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(wq.getByRole('button', { name: 'Downtown', exact: true })).toHaveAttribute('aria-pressed', 'false');
+  await expect(wq.getByRole('button', { name: 'Scarborough', exact: true })).toHaveAttribute('aria-pressed', 'false');
+  await wq.getByRole('button', { name: 'Scarborough', exact: true }).click();
+  await expect(wq.getByRole('button', { name: 'Anywhere', exact: true })).toHaveAttribute('aria-pressed', 'false');
   await page.getByRole('button', { name: /^Next$/ }).click(); await page.waitForTimeout(400);
   // What do you enjoy: A to Z, with Parks & green space
   const ints = await page.locator('[aria-labelledby="v2q-1"] button').allTextContents();

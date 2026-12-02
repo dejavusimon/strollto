@@ -92,7 +92,7 @@ test('stroll page: each stop opens its story; only the top bar folds the list', 
   await ctx.close();
 });
 
-test('List: long press fans out photos of other stops from under the cover; stroll page says Compare with another', async ({ page }) => {
+test('List: long press fans out photos of other stops from under the cover; stroll page says Compare with other strolls', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('./?view=phone&screen=list'); await page.waitForTimeout(1200);
   for (const id of ['guildwood', 'bloorwest', 'danforth']) {
@@ -107,7 +107,7 @@ test('List: long press fans out photos of other stops from under the cover; stro
     await page.mouse.click(bb.x + bb.width / 2, bb.y + bb.height / 2); await page.waitForTimeout(500);
   }
   await page.goto('./?s=danforth&from=switch'); await page.waitForTimeout(1000);
-  await expect(page.getByRole('button', { name: 'Compare this stroll with another' })).toContainText('Compare with another');
+  await expect(page.getByRole('button', { name: 'Compare this stroll with other strolls' })).toContainText('Compare with other strolls');
 });
 
 test('Save replaces Star; compare sheet: From you, nearest transit, column dividers, Explore buttons', async ({ browser }) => {
@@ -116,7 +116,7 @@ test('Save replaces Star; compare sheet: From you, nearest transit, column divid
   const save = page.locator('.v2star');
   await expect(save).toHaveText('Save');
   await save.click(); await expect(save).toHaveText('Saved'); await expect(save).toHaveAttribute('aria-pressed', 'true');
-  await page.getByRole('button', { name: 'Compare this stroll with another' }).click(); await page.waitForTimeout(700);
+  await page.getByRole('button', { name: 'Compare this stroll with other strolls' }).click(); await page.waitForTimeout(700);
   await page.locator('.v2t[data-tile="guildwood"]').first().click(); await page.waitForTimeout(800);
   const sheet = page.getByRole('region', { name: 'Compare two strolls' });
   await expect(sheet.getByRole('button', { name: 'See how far each is from you' })).toBeVisible();

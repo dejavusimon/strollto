@@ -3,7 +3,7 @@ test('phone stroll page: Compare sits above Share stroll and opens List to pick 
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   const page = await ctx.newPage();
   await page.goto('./?s=cabbagetown&from=switch'); await page.waitForTimeout(800);
-  const cmp = page.getByRole('button', { name: 'Compare this stroll with another' });
+  const cmp = page.getByRole('button', { name: 'Compare this stroll with other strolls' });
   const share = page.getByRole('button', { name: 'Share stroll' });
   await expect(cmp).toBeVisible();
   const a = await cmp.boundingBox(), b = await share.boundingBox();

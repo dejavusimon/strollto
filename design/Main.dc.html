@@ -155,7 +155,7 @@
 <div aria-hidden="true" style="display: flex; gap: 6px;"><sc-for list="{{v2.q.bars}}" as="b" hint-placeholder-count="3"><span style="flex: 1; height: 4px; border-radius: 9999px; background: {{b.bg}}; opacity: {{b.o}}; transition: background-color 300ms ease, opacity 300ms ease;"></span></sc-for></div>
 <sc-if value="{{v2.q.sW}}" hint-placeholder-val="{{false}}">
 <div ref="{{v2.q.setStep}}" class="v2-in" role="group" aria-labelledby="v2q-0" aria-describedby="v2q-0n" style="display: flex; flex-direction: column; gap: 12px;">
-<h3 id="v2q-0" style="margin: 0; font-size: 18px; line-height: 1.33; font-weight: 600;">{{v2.q.whereQ}} <span style="font-size: 14px; font-weight: 400; color: var(--muted);">Pick one</span></h3>
+<h3 id="v2q-0" style="margin: 0; font-size: 18px; line-height: 1.33; font-weight: 600;">{{v2.q.whereQ}} <span style="font-size: 14px; font-weight: 400; color: var(--muted);">{{v2.q.whereHint}}</span></h3>
 <p id="v2q-0n" style="margin: -6px 0 0; font-size: 14px; line-height: 1.43; color: var(--body);">{{v2.q.whereNote}}</p>
 <div style="display: flex; flex-wrap: wrap; gap: 8px;"><sc-for list="{{v2.q.where}}" as="w" hint-placeholder-count="4"><button type="button" class="st-focus" aria-pressed="{{w.pressed}}" onClick="{{w.pick}}" style="display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 9999px; border: 1.5px solid {{w.bd}}; background: {{w.bg}}; color: {{w.fg}}; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;">{{w.label}}</button></sc-for></div>
 </div>
@@ -866,7 +866,7 @@
 </div>
 <div style="display: flex; flex-direction: column; gap: 10px;">
 <sc-if value="{{v2.ov.notMore}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="StrollTO.Button" full-width="{{yes}}" icon="walk" on-click="{{startStroll}}">{{startLabel}}</x-import></sc-if>
-<button type="button" class="st-focus v2gt-btn v35cmp-b" onClick="{{v2.ov.cmpGo}}" aria-label="{{v2.ov.cmpLabel}}"><x-import component-from-global-scope="StrollTO.Icon" name="columns" size="{{n18}}"></x-import><span>Compare with another</span></button>
+<button type="button" class="st-focus v2gt-btn v35cmp-b" onClick="{{v2.ov.cmpGo}}" aria-label="{{v2.ov.cmpLabel}}"><x-import component-from-global-scope="StrollTO.Icon" name="columns" size="{{n18}}"></x-import><span>Compare with other strolls</span></button>
 <sc-if value="{{v2.ov.notMore}}" hint-placeholder-val="{{true}}"><button type="button" class="st-focus v2gt-btn" onClick="{{v2.ov.gtOpen}}" aria-haspopup="dialog"><x-import component-from-global-scope="StrollTO.Icon" name="transit" size="{{n18}}"></x-import><span>Getting there</span></button></sc-if>
 <button type="button" class="st-focus v2gt-btn v2share-b" onClick="{{openShare}}" aria-haspopup="dialog"><x-import component-from-global-scope="StrollTO.Icon" name="share" size="{{n18}}"></x-import><span>Share stroll</span></button>
 </div>
@@ -2139,7 +2139,7 @@
 <div aria-hidden="true" style="display: flex; gap: 6px;"><sc-for list="{{v2w.q.bars}}" as="b" hint-placeholder-count="3"><span style="flex: 1; height: 4px; border-radius: 9999px; background: {{b.bg}}; opacity: {{b.o}}; transition: background-color 300ms ease, opacity 300ms ease;"></span></sc-for></div>
 <sc-if value="{{v2w.q.sW}}" hint-placeholder-val="{{false}}">
 <div ref="{{v2w.q.setStep}}" class="v2-in" role="group" aria-labelledby="wq-0" aria-describedby="wq-0n" style="display: flex; flex-direction: column; gap: 12px;">
-<h3 id="wq-0" style="margin: 0; font-size: 18px; line-height: 1.33; font-weight: 600;">{{v2w.q.whereQ}} <span style="font-size: 14px; font-weight: 400; color: var(--muted);">Pick one</span></h3>
+<h3 id="wq-0" style="margin: 0; font-size: 18px; line-height: 1.33; font-weight: 600;">{{v2w.q.whereQ}} <span style="font-size: 14px; font-weight: 400; color: var(--muted);">{{v2w.q.whereHint}}</span></h3>
 <p id="wq-0n" style="margin: -6px 0 0; font-size: 14px; line-height: 1.43; color: var(--body);">{{v2w.q.whereNote}}</p>
 <div style="display: flex; flex-wrap: wrap; gap: 8px;"><sc-for list="{{v2w.q.where}}" as="w" hint-placeholder-count="4"><button type="button" class="st-focus" aria-pressed="{{w.pressed}}" onClick="{{w.pick}}" style="display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 9999px; border: 1.5px solid {{w.bd}}; background: {{w.bg}}; color: {{w.fg}}; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;">{{w.label}}</button></sc-for></div>
 </div>
@@ -4461,11 +4461,11 @@ function v2Build(self, r) {
   };
   var picked = function (list) { return (list || []).filter(function (x) { return x.pressed === 'true'; }).map(function (x) { return x.label; }); };
   var wh = picked(ex.where), ints = picked(ex.interests), tm = picked(ex.times), nd = picked(ex.needs);
-  var summary = [wh.length ? wh[0] : 'Anywhere', ints.length ? ints.join(', ') : 'Any interest', tm.length ? tm[0] : 'Any length', nd.length ? nd.join(', ') : 'No special needs'];
+  var summary = [wh.length ? wh.join(', ') : 'Anywhere', ints.length ? ints.join(', ') : 'Any interest', tm.length ? tm[0] : 'Any length', nd.length ? nd.join(', ') : 'No special needs'];
   out.q = {
     title: v3 ? 'Pick your own' : 'Or pick your own',
     sW: step === 0, s0: step === 1, s1: step === 2, s2: step === 3, done: done, asking: !done,
-    whereQ: ex.whereQ, whereNote: ex.whereNote, where: ex.where || [],
+    whereQ: ex.whereQ, whereHint: ex.whereHint || 'Pick one', whereNote: ex.whereNote, where: ex.where || [],
     count: done ? 'All set' : 'Question ' + (step + 1) + ' of 4',
     bars: [0, 1, 2, 3].map(function (k) { return { bg: done || k <= step ? 'var(--primary)' : 'var(--hairline)', o: k === step && !done ? '0.55' : '1' }; }),
     interests: ex.interests || [], needs: ex.needs || [],
@@ -5007,7 +5007,7 @@ function v2Build(self, r) {
       close: function () { self.setState({ v2PlanHide: ui.ovVisit }); } };
     out.ov = {
       // Compare: opens List, ready to pick a second stroll to compare with this one
-      cmpLabel: 'Compare this stroll with another', cmpGo: function () { var li = TABS.map(function (t) { return t.k; }).indexOf('list'); if (out.tabs[li] && out.tabs[li].go) out.tabs[li].go(); self.setState({ screen: 'landing', landingMode: 'list', v2Me: false, v2Coll: false, v2Pick: null, v2FltD: null, v2Cmp: { a: st.id, b: null } }); },
+      cmpLabel: 'Compare this stroll with other strolls', cmpGo: function () { var li = TABS.map(function (t) { return t.k; }).indexOf('list'); if (out.tabs[li] && out.tabs[li].go) out.tabs[li].go(); self.setState({ screen: 'landing', landingMode: 'list', v2Me: false, v2Coll: false, v2Pick: null, v2FltD: null, v2Cmp: { a: st.id, b: null } }); },
       starText: r.ovStar && r.ovStar.pressed === 'true' ? 'Saved' : 'Save',
       photos: phs.map(function (q, i) { return { i: String(i), src: q.src, hasSrc: !!q.src, ph: !q.src, scene: q.scene || 'park', label: 'Show ' + q.label + ' on the cover', on: i === curPh ? 'true' : 'false' }; }),
       stripLabel: phs.length + ' photos from this stroll', stripHint: 'Tap a photo, or press and hold to flick through photos.',
@@ -5871,9 +5871,13 @@ class Component extends DCLogic {
       { k: 'scarborough', label: 'Scarborough', lat: 43.7600, lon: -79.2300 },
       { k: 'west', label: 'West End', lat: 43.6560, lon: -79.4600 }
     ];
-    var exArea = !exMe && EX.area ? AREAS.filter(function (a) { return a.k === EX.area; })[0] || null : null;
+    // V3.5: several parts of the city can be picked at once; Anywhere stays on its own
+    var exAreaKeys = (Array.isArray(EX.area) ? EX.area : EX.area ? [EX.area] : []).filter(function (k) { return k !== 'any'; });
+    var exAreaAny = EX.area === 'any' || (Array.isArray(EX.area) && EX.area.indexOf('any') >= 0);
+    var exAreas = !exMe && !exAreaAny ? AREAS.filter(function (a) { return exAreaKeys.indexOf(a.k) >= 0; }) : [];
+    var exArea = exAreas[0] || null;
     var exStart = exMe ? { lat: exMe.lat, lon: exMe.lon, kind: 'me' } : exStation ? { lat: exStation.lat, lon: exStation.lon, kind: 'station', name: exStation.name + ' station' }
-      : exArea ? { lat: exArea.lat, lon: exArea.lon, kind: 'area', name: exArea.label } : null;
+      : exArea ? { lat: exArea.lat, lon: exArea.lon, kind: 'area', name: exAreas.map(function (a) { return a.label; }).join(' or '), areas: exAreas } : null;
     // Start close (the where question) puts distance ahead of the other answers; Anywhere ignores it
     var exClose = !!exStart && (exStart.kind === 'area' || (exStart.kind === 'me' && EX.close === true)), exFarOk = !!exStart && exStart.kind === 'me' && EX.close === false;
     var distPen = function (far) { return !exStart || exFarOk ? 0 : exClose ? Math.min(far / 5000, 3) : Math.min(far / 40000, 0.6); };
@@ -5896,6 +5900,8 @@ class Component extends DCLogic {
     var startLine = function (startPt, how) {
       if (!exStart) return { text: 'Pick a start to see how far', far: 0 };
       var m = mDist([exStart.lat, exStart.lon], startPt);
+      if (exStart.kind === 'area') { var near = exStart.areas.reduce(function (best, a) { return mDist([a.lat, a.lon], startPt) < mDist([best.lat, best.lon], startPt) ? a : best; }); m = mDist([near.lat, near.lon], startPt);
+        return { text: m <= 2500 ? 'Starts in ' + near.label : kmFmt(m) + ' from ' + near.label + (how ? ' · getting there: ' + how : ''), far: m }; }
       if (exStart.kind === 'area') return { text: m <= 2500 ? 'Starts in ' + exStart.name : kmFmt(m) + ' from ' + exStart.name + (how ? ' · getting there: ' + how : ''), far: m };
       if (exStart.kind === 'station' && m * MAP_DETOUR <= MAP_RANGE_M) return { text: 'Starts ' + minText(walkMinStraight(m)) + ' walk from ' + exStart.name, far: m };
       if (exStart.kind === 'me' && m * MAP_DETOUR <= 3000) return { text: 'Starts ' + minText(walkMinStraight(m)) + ' walk from you (' + kmFmt(m) + ')', far: m };
@@ -5974,13 +5980,14 @@ class Component extends DCLogic {
         catch (e) { done(null); }
       },
       whereQ: exMe && EX.loc === 'yes' ? 'Do you want to start close to you?' : 'Which part of Toronto do you want to explore?',
-      whereNote: exMe && EX.loc === 'yes' ? 'We’ll put the strolls nearest you first. Your location stays on this phone.' : 'We’ll put strolls in that part of the city first.',
+      whereHint: exMe && EX.loc === 'yes' ? 'Pick one' : 'Pick any, or Anywhere',
+      whereNote: exMe && EX.loc === 'yes' ? 'We’ll put the strolls nearest you first. Your location stays on this phone.' : 'We’ll put strolls in the parts you pick first.',
       where: (exMe && EX.loc === 'yes'
         ? [{ k: 'near', label: 'Yes, start near me', on: EX.close === true }, { k: 'far', label: 'Anywhere in Toronto', on: EX.close === false }]
-        : [{ k: 'any', label: 'Anywhere', on: EX.area === 'any' }].concat(AREAS.map(function (a) { return { k: a.k, label: a.label, on: EX.area === a.k }; }))
+        : [{ k: 'any', label: 'Anywhere', on: exAreaAny }].concat(AREAS.map(function (a) { return { k: a.k, label: a.label, on: !exAreaAny && exAreaKeys.indexOf(a.k) >= 0 }; }))
       ).map(function (w) {
         return { label: w.label, pressed: w.on ? 'true' : 'false', bg: w.on ? 'var(--primary)' : 'var(--surface-card)', fg: w.on ? 'var(--on-primary)' : 'var(--ink)', bd: w.on ? 'var(--primary)' : 'var(--border-strong)',
-          pick: function () { if (w.k === 'near' || w.k === 'far') exSet({ close: w.on ? null : w.k === 'near' }); else exSet({ area: w.on ? null : w.k }); } };
+          pick: function () { if (w.k === 'near' || w.k === 'far') exSet({ close: w.on ? null : w.k === 'near' }); else if (w.k === 'any') exSet({ area: w.on ? null : 'any' }); else { var nx = exAreaKeys.filter(function (k) { return k !== w.k; }); if (!w.on) nx.push(w.k); exSet({ area: nx.length ? nx : null }); } } };
       }),
       meStr: exMe ? 'true' : 'false',
       useMe: function () {
@@ -6001,8 +6008,9 @@ class Component extends DCLogic {
         var gs = STROLL_BY[S.gtFor !== undefined ? S.gtFor : P.gettingThere];
         if (!gs || screen !== 'landing') return { open: false, options: [], map: { stops: [], legs: [] } };
         var G = getThere(gs), b = buildMap(gs, allIdx(gs), 220, 0, { access: true }), first = gs.stops[0];
-        var fm = exStart ? mDist([exStart.lat, exStart.lon], [first.lat, first.lon]) : 0;
-        var fromStart = exStart ? (exStart.kind === 'me' ? 'From you: ' : 'From ' + exStart.name + ': ') + kmFmt(fm) + ' to Stop 1, about ' + minText(walkMinStraight(fm)) + ' on foot' : '';
+        var fA = exStart && exStart.kind === 'area' ? exStart.areas.reduce(function (best, x) { return mDist([x.lat, x.lon], [first.lat, first.lon]) < mDist([best.lat, best.lon], [first.lat, first.lon]) ? x : best; }) : null;
+        var fm = exStart ? mDist(fA ? [fA.lat, fA.lon] : [exStart.lat, exStart.lon], [first.lat, first.lon]) : 0;
+        var fromStart = exStart ? (exStart.kind === 'me' ? 'From you: ' : 'From ' + (fA ? fA.label : exStart.name) + ': ') + kmFmt(fm) + ' to Stop 1, about ' + minText(walkMinStraight(fm)) + ' on foot' : '';
         return {
           open: true, title: gs.title, first: 'Stop 1 · ' + first.name + (first.address ? ' · ' + first.address : ''),
           headline: G.headline, text: G.text, options: G.options, caveat: G.caveat, mapNote: 'Blue pin: Stop 1.' + (G.mapNote || ''),
@@ -7130,7 +7138,7 @@ class Component extends DCLogic {
     web.notClean = mp.notClean;
     var dCity = (mp.cityRows || []);
     web.cityRows = dCity.slice(0, 40); web.cityMore = dCity.length > 40 ? 'Showing 40 of ' + dCity.length + '. Search to find the rest.' : '';
-    web.cmp = cmpBtn(s.id, s.title); if (web.cmp.cmpStr !== 'true') web.cmp.cmpLabel = 'Compare with another';
+    web.cmp = cmpBtn(s.id, s.title); if (web.cmp.cmpStr !== 'true') web.cmp.cmpLabel = 'Compare with other strolls';
     var sKey = 's:' + s.id, sSaved = !!saved[sKey];
     web.savedStr = sSaved ? 'true' : 'false'; web.heart = sSaved ? 'bookmark-filled' : 'bookmark'; web.saveLabel = sSaved ? 'Saved' : 'Save';
     web.toggleSave = function () { var nx = Object.assign({}, saved); if (nx[sKey]) delete nx[sKey]; else nx[sKey] = true; self.setState({ saved: nx }, function () { self.store(); }); };
