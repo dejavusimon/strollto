@@ -1,6 +1,6 @@
 # StrollTO walk companion: notes for Claude Code
 
-**Branches:** `main` = V1 (site root), `v2` = frozen V2 (`/v2/`), `v2.5` = the user-test build (`/v2.5/`, frozen for testing), `v3` = frozen V3 (`/v3/`), `v3.5` = frozen V3.5, the changes from the A5 user tests (`/v3.5/`), `v4` = new work, branched from V3.5 on 7 Dec 2026 (`/v4/` once its deploy step is added). Build new features on `v4`; don't touch `v3` or `v3.5`.
+**Branches:** `main` = V1 (site root), `v2` = frozen V2 (`/v2/`), `v2.5` = the user-test build (`/v2.5/`, frozen for testing), `v3` = frozen V3 (`/v3/`), `v3.5` = frozen V3.5, the changes from the A5 user tests (`/v3.5/`), `v4` = new work, branched from V3.5 on 7 Dec 2026 (`/v4/`). Build new features on `v4`; don't touch `v3` or `v3.5`.
 
 A prototype walk companion for the City of Toronto's StrollTO self-guided strolls (TMU Master of Digital Media project with the City). People plan a stroll on the website, hand it to their phone with a QR code, then walk it on the phone. It's a static site, deployed to GitHub Pages by `.github/workflows/deploy.yml` on every push to `main`.
 

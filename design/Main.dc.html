@@ -607,7 +607,7 @@
 <sc-if value="{{lm.isMap}}" hint-placeholder-val="{{false}}">
 <div style="position: absolute; inset: 0; z-index: 1; overflow: hidden;">
 <sc-if value="{{v2.mapSolo}}" hint-placeholder-val="{{false}}"><button type="button" class="st-focus v35solo-back" onClick="{{v2.mapSoloBack.go}}" style="bottom: calc({{v2.navBottom}} + 8px);"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg><span>{{v2.mapSoloBack.label}}</span></button></sc-if>
-<x-import component-from-global-scope="StrollTO.StrollMap" base="{{mp.base}}" strolls="{{mp.strolls}}" selected-id="{{mp.selId}}" active-stop="{{mp.activeStop}}" show-transit="{{mp.transit}}" pick-station="{{mp.pick}}" station="{{mp.station}}" reach-ids="{{mp.reachIds}}" me="{{mp.me}}" max-mpp="{{mp.maxMpp}}" layers="{{mp.layers}}" step-free-only="{{mp.stepFree}}" hide-zoom="{{yes}}" on-move="{{mp.onMove}}" on-tap="{{mp.onTap}}" on-idle="{{mp.onIdle}}" focus="{{mp.focus}}" width="{{mp.w}}" height="{{mp.h}}" on-select="{{mp.onSelect}}" on-stop="{{mp.onStop}}" on-station="{{mp.onStation}}" label="{{mp.label}}"></x-import>
+<x-import component-from-global-scope="StrollTO.StrollMap" base="{{mp.base}}" landmarks="{{mp.landmarks}}" strolls="{{mp.strolls}}" selected-id="{{mp.selId}}" active-stop="{{mp.activeStop}}" show-transit="{{mp.transit}}" pick-station="{{mp.pick}}" station="{{mp.station}}" reach-ids="{{mp.reachIds}}" me="{{mp.me}}" max-mpp="{{mp.maxMpp}}" layers="{{mp.layers}}" step-free-only="{{mp.stepFree}}" hide-zoom="{{yes}}" on-move="{{mp.onMove}}" on-tap="{{mp.onTap}}" on-idle="{{mp.onIdle}}" focus="{{mp.focus}}" width="{{mp.w}}" height="{{mp.h}}" on-select="{{mp.onSelect}}" on-stop="{{mp.onStop}}" on-station="{{mp.onStation}}" label="{{mp.label}}"></x-import>
 <div class="top-follow" style="position: absolute; left: 12px; top: {{mp.btnTop}}; right: 140px; display: flex; flex-wrap: wrap; gap: 8px; z-index: 2;"><sc-if value="{{mp.notClean}}" hint-placeholder-val="{{false}}"><button type="button" class="st-btn st-btn-secondary st-btn-sm" onClick="{{mp.startClean}}" style="box-shadow: var(--shadow-float);"><x-import component-from-global-scope="StrollTO.Icon" name="reset"></x-import><span>Start clean</span></button></sc-if></div>
 <section class="sheet-slide" data-solo="{{v2.mapSoloStr}}" aria-label="Strolls on the map" style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; transform: {{mp.sheetT}}; height: {{mp.sheetH}}px; display: flex; flex-direction: column; background: var(--surface-card); border-radius: 20px 20px 0 0; box-shadow: var(--shadow-sheet);">
 <button type="button" class="st-sheet-handle sheet-grab" aria-expanded="{{mp.openStr}}" aria-label="{{mp.handleLabel}}" onClick="{{mp.toggleSheet}}" onPointerDown="{{mp.onHandleDown}}" onPointerMove="{{mp.onHandleMove}}" onPointerUp="{{mp.onHandleUp}}" onPointerCancel="{{mp.onHandleUp}}"><span></span></button>
@@ -2274,7 +2274,7 @@
 
 <sc-if value="{{web.isMap}}" hint-placeholder-val="{{false}}">
 <div style="position: relative; flex: 1; min-height: 0; overflow: hidden;">
-<x-import component-from-global-scope="StrollTO.StrollMap" base="{{mp.base}}" strolls="{{mp.strolls}}" selected-id="{{mp.selId}}" active-stop="{{mp.activeStop}}" show-transit="{{mp.transit}}" pick-station="{{mp.pick}}" station="{{mp.station}}" reach-ids="{{mp.reachIds}}" layers="{{mp.layers}}" step-free-only="{{mp.stepFree}}" me="{{mp.me}}" controls-bottom="{{web.zoomBottom}}" focus="{{web.mapFocus}}" max-mpp="{{web.maxMpp}}" pad-left="{{web.labelPad}}" width="{{web.mapW}}" height="{{web.mapH}}" label="{{mp.label}}" on-select="{{mp.onSelect}}" on-stop="{{mp.onStop}}" on-station="{{mp.onStation}}"></x-import>
+<x-import component-from-global-scope="StrollTO.StrollMap" base="{{mp.base}}" landmarks="{{mp.landmarks}}" strolls="{{mp.strolls}}" selected-id="{{mp.selId}}" active-stop="{{mp.activeStop}}" show-transit="{{mp.transit}}" pick-station="{{mp.pick}}" station="{{mp.station}}" reach-ids="{{mp.reachIds}}" layers="{{mp.layers}}" step-free-only="{{mp.stepFree}}" me="{{mp.me}}" controls-bottom="{{web.zoomBottom}}" focus="{{web.mapFocus}}" max-mpp="{{web.maxMpp}}" pad-left="{{web.labelPad}}" width="{{web.mapW}}" height="{{web.mapH}}" label="{{mp.label}}" on-select="{{mp.onSelect}}" on-stop="{{mp.onStop}}" on-station="{{mp.onStation}}"></x-import>
 <div style="position: absolute; left: 16px; top: 16px; z-index: 3; display: flex; gap: 8px;"><button type="button" class="st-btn st-btn-secondary st-btn-sm" aria-pressed="{{web.listStr}}" onClick="{{web.toggleList}}" style="box-shadow: var(--shadow-float);"><x-import component-from-global-scope="StrollTO.Icon" name="route"></x-import><span>List</span></button><sc-if value="{{web.notClean}}" hint-placeholder-val="{{false}}"><button type="button" class="st-btn st-btn-secondary st-btn-sm" onClick="{{mp.startClean}}" style="box-shadow: var(--shadow-float);"><x-import component-from-global-scope="StrollTO.Icon" name="reset"></x-import><span>Start clean</span></button></sc-if></div><div style="position: absolute; right: 16px; top: 16px; z-index: 3;"><button type="button" class="st-btn st-btn-secondary st-btn-sm" aria-haspopup="dialog" aria-expanded="{{lyr.openStr}}" aria-label="{{lyr.btnLabel}}" onClick="{{lyr.toggle}}" style="box-shadow: var(--shadow-float);"><x-import component-from-global-scope="StrollTO.Icon" name="layers"></x-import><span>Layers</span><sc-if value="{{lyr.hasCount}}" hint-placeholder-val="{{false}}"><span aria-hidden="true" style="display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 9999px; background: var(--primary); color: var(--on-primary); font-size: 12px; font-weight: 700;">{{lyr.count}}</span></sc-if></button></div><div style="position: absolute; right: 12px; bottom: 120px; z-index: 3; display: flex; align-items: center; gap: 8px;"><sc-if value="{{mp.hasLocMsg}}" hint-placeholder-val="{{false}}"><p role="status" class="offin" style="margin: 0; max-width: 300px; padding: 8px 12px; border-radius: 12px; background: var(--ink); color: var(--surface-card); font-size: 14px; line-height: 1.43;">{{mp.locMsg}}</p></sc-if><button type="button" class="st-iconbtn st-iconbtn-float" aria-label="{{mp.locLabel}}" aria-pressed="{{mp.locPressed}}" aria-busy="{{mp.locBusy}}" title="{{mp.locLabel}}" onClick="{{mp.locate}}" style="background: {{mp.locBg}}; color: {{mp.locFg}};"><x-import component-from-global-scope="StrollTO.Icon" name="locate"></x-import></button></div>
 <sc-if value="{{web.mapCard}}" hint-placeholder-val="{{false}}"><aside ref="{{mp.setSheetList}}" aria-label="Stroll details" style="position: absolute; left: 16px; top: 72px; z-index: 3; width: 400px; max-height: calc(100% - 88px); overflow-y: auto; overscroll-behavior: contain; border-radius: 16px; background: var(--surface-card); box-shadow: 0 8px 24px rgba(31,36,48,0.18), 0 0 0 1px var(--hairline);"><sc-if value="{{web.cardDetail}}" hint-placeholder-val="{{true}}"><div style="display: flex; flex-direction: column; gap: 14px; padding: 12px 20px 20px;">
 <div style="margin-left: -12px;"><button type="button" class="st-btn st-btn-tertiary st-btn-sm" onClick="{{web.mapBack}}"><x-import component-from-global-scope="StrollTO.Icon" name="back"></x-import><span>{{web.mapBackLabel}}</span></button></div>
@@ -2671,6 +2671,30 @@
 </sc-if>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"locationOn":{"editor":"boolean","default":true,"section":"Walking conditions"},"offline":{"editor":"boolean","default":false,"section":"Walking conditions"},"screen":{"editor":null},"strollId":{"editor":null},"stopIndex":{"editor":null},"banner":{"editor":null},"frameHeight":{"editor":null},"scrollToMap":{"editor":null},"scrollTarget":{"editor":null},"expanded":{"editor":null},"playing":{"editor":null},"persist":{"editor":null},"nextHref":{"editor":null},"locationHref":{"editor":null},"homeHref":{"editor":null},"links":{"editor":null},"cameraAsk":{"editor":null},"buddyUsed":{"editor":null},"v3Explore":{"editor":null},"v3NavIcons":{"editor":null},"landingMode":{"editor":null},"mapSel":{"editor":null},"mapStation":{"editor":null},"mapPick":{"editor":null},"mapReach":{"editor":null},"mapTransit":{"editor":null},"mapNear":{"editor":null},"mapMe":{"editor":null},"scanState":{"editor":null},"stampsDone":{"editor":null},"exInterests":{"editor":null},"exTime":{"editor":null},"exNeeds":{"editor":null},"exStation":{"editor":null},"exMe":{"editor":null},"boardSheet":{"editor":null},"missionOn":{"editor":null},"clueState":{"editor":null},"boardOpen":{"editor":null},"gettingThere":{"editor":null},"device":{"editor":null},"desktopScreen":{"editor":null},"compare":{"editor":null},"qrOpen":{"editor":null},"fromDesktop":{"editor":null},"lang":{"editor":null},"skip":{"editor":null},"order":{"editor":null},"q":{"editor":null},"planOpen":{"editor":null},"skipAsk":{"editor":null},"phoneSim":{"editor":null},"cmpAdd":{"editor":null},"mapLayers":{"editor":null},"mapPanel":{"editor":null},"mapHideFar":{"editor":null},"mapInts":{"editor":null},"mapListOpen":{"editor":null},"offTrack":{"editor":null},"demo":{"editor":null},"v2":{"editor":null},"$preview":{"width":399,"height":836}}'>
+// V4: well-known Toronto landmarks drawn on the map (team line drawings, AI-assisted, in the map's blue), so people can place
+// the smaller strolls against places they already know. Order = which one wins when two would overlap at a far zoom.
+var MAP_LANDMARKS = [
+  { id: 'cn-tower', name: 'CN Tower', lat: 43.6426, lon: -79.3871, src: '/_blob/e9cbb00ac0d273f834c318a6f9eaf695' },
+  { id: 'city-hall', name: 'City Hall and Nathan Phillips Square', lat: 43.6534, lon: -79.3841, src: '/_blob/554b9b575495068db58ec7be53d65dc8' },
+  { id: 'rom', name: 'Royal Ontario Museum', lat: 43.6677, lon: -79.3948, src: '/_blob/77a830fb9b520ecf0235ef5209498fa6' },
+  { id: 'st-lawrence-market', name: 'St. Lawrence Market', lat: 43.6487, lon: -79.3716, src: '/_blob/1b74db427d796845ed517b24cd9d0039' },
+  { id: 'distillery-district', name: 'Distillery District', lat: 43.6503, lon: -79.3596, src: '/_blob/fcf86e5349e992ee783a26dc18f101bd' },
+  { id: 'casa-loma', name: 'Casa Loma', lat: 43.678, lon: -79.4094, src: '/_blob/f31ba0599397dede0e10d4a46290745a' },
+  { id: 'kensington-market', name: 'Kensington Market', lat: 43.6547, lon: -79.4006, src: '/_blob/ceb1d4becda50e192090a1ac5eaf00f9' },
+  { id: 'toronto-island', name: 'Toronto Island (Gibraltar Point Lighthouse)', lat: 43.6137, lon: -79.3853, src: '/_blob/c6271c4a7cb8d6644d5e68bc9d6565f9' },
+  { id: 'ontario-place', name: 'Ontario Place', lat: 43.6286, lon: -79.4157, src: '/_blob/d7f58a034854e7b59d365da877ea73a3' },
+  { id: 'high-park', name: 'High Park', lat: 43.6465, lon: -79.4637, src: '/_blob/2d09884b206f49602ca2531c8e13f3da' },
+  { id: 'humber-bay-arch-bridge', name: 'Humber Bay Arch Bridge', lat: 43.6319, lon: -79.4712, src: '/_blob/d3c8b955c0bf1be1468a435ea2713b18' },
+  { id: 'evergreen-brick-works', name: 'Evergreen Brick Works', lat: 43.6846, lon: -79.3653, src: '/_blob/267682ab929f921064ac4301bf852ff9' },
+  { id: 'scarborough-bluffs', name: 'Scarborough Bluffs', lat: 43.7057, lon: -79.2341, src: '/_blob/c28065020860c1ff23fd029676c99319' },
+  { id: 'toronto-zoo', name: 'Toronto Zoo', lat: 43.8177, lon: -79.1859, src: '/_blob/df6139ad01d0b9ee9ae5b609fda0fe71' },
+  { id: 'aga-khan-museum', name: 'Aga Khan Museum', lat: 43.7253, lon: -79.3324, src: '/_blob/407a43bdc40fa00ca07307961d1b74c3' },
+  { id: 'black-creek-pioneer-village', name: 'Black Creek Pioneer Village', lat: 43.7739, lon: -79.5172, src: '/_blob/493d7b24e67ad7b5af742c443be0465b' },
+  { id: 'beaches-boardwalk', name: 'The Beaches boardwalk', lat: 43.663, lon: -79.307, src: '/_blob/78b45daf94ad13762092990c4de70080' },
+  { id: 'scarborough-civic-centre', name: 'Scarborough Civic Centre', lat: 43.7735, lon: -79.2578, src: '/_blob/1485504ce772db2943147d810b7ebdc5' },
+  { id: 'centennial-park', name: 'Centennial Park', lat: 43.6528, lon: -79.5889, src: '/_blob/3ecc0bfdee61dabc2de965acc30c37ce' },
+  { id: 'old-mill', name: 'Old Mill', lat: 43.6496, lon: -79.4923, src: '/_blob/55298bb7b396be10a3ec766f5dd1a156' }
+];
 var STROLL_KEY = 'strollto.prototype.v4.b4';
 // Plan code: 4 characters that carry a guided stroll and the stops left out of it, so an iPhone's home-screen app
 // (which a scanned QR can't open) can still pick up a plan from the website. Temporary, for testing only.
@@ -6044,7 +6068,7 @@ class Component extends DCLogic {
     var mQ = (S.mapQ || '').trim(), mQl = mQ.toLowerCase();
     var mStop = S.mapStop != null ? S.mapStop : null;
     // ---- map layers and filters (layer panel, phone and website)
-    var LYR_DEF = { lines: true, cars: true, bus: false, stepFree: false, hoods: false, order: false };
+    var LYR_DEF = { lines: true, cars: true, bus: false, stepFree: false, hoods: false, order: false, marks: true };
     var mL = Object.assign({}, LYR_DEF, P.mapLayers || {}, S.mapLayers || {});
     var mHideFar = S.mapHideFar !== undefined ? S.mapHideFar : !!P.mapHideFar;
     var mInts = S.mapInts || P.mapInts || [];
@@ -6161,7 +6185,7 @@ class Component extends DCLogic {
     var mp = {
       base: MAP_BASE, w: P.bare ? Number(P.frameWidth || 375) : 375, h: mapH, sheetH: sheetH, focus: focus,
       strolls: MAP_STROLLS.filter(function (r) { return shownR(r) || (selR && r.id === selR.id); }).map(function (r) { return { id: r.id, lat: r.lat, lon: r.lon, count: r.count, pilot: r.pilot, tag: r.pilot ? 'Guided walk' : '', far: r.transit.far, stops: r.stops, route: r.route || null, done: (S.history || []).some(function (f) { return f.strollId === r.id; }) }; }), // V3.5: finished strolls get a green check, like the List
-      layers: { lines: mL.lines, cars: mL.cars, bus: mL.bus, hoods: mL.hoods, order: mL.order }, stepFree: !!mL.stepFree,
+      layers: { lines: mL.lines, cars: mL.cars, bus: mL.bus, hoods: mL.hoods, order: mL.order, marks: mL.marks }, stepFree: !!mL.stepFree, landmarks: MAP_LANDMARKS,
       maxMpp: mapFit(MAP_CITY_BOX, mapH, 0, 'max').mpp * 1.15, // can't zoom out much past the whole city
       // operating the map moves the bars, the sheet and the buttons out of the way; ~1 s of stillness brings them back
       lyrShow: !mOpen && !sheetFull,
@@ -6352,7 +6376,7 @@ class Component extends DCLogic {
     };
     var SW = 'display: inline-block; flex: none; width: 22px; ';
     var themeSet = {}; MAP_STROLLS.forEach(function (r) { r.theme.forEach(function (t) { themeSet[t] = (themeSet[t] || 0) + 1; }); });
-    var lyrCount = (mHideFar ? 1 : 0) + mInts.length + (mStation ? 1 : 0) + (mL.stepFree ? 1 : 0) + (mL.bus ? 1 : 0) + (mL.hoods ? 1 : 0) + (mL.order ? 1 : 0) + (!mL.lines ? 1 : 0) + (!mL.cars ? 1 : 0);
+    var lyrCount = (mHideFar ? 1 : 0) + mInts.length + (mStation ? 1 : 0) + (mL.stepFree ? 1 : 0) + (mL.bus ? 1 : 0) + (mL.hoods ? 1 : 0) + (mL.order ? 1 : 0) + (!mL.marks ? 1 : 0) + (!mL.lines ? 1 : 0) + (!mL.cars ? 1 : 0);
     var lyr = {
       open: mPanel, openStr: mPanel ? 'true' : 'false',
       btnBd: mPanel ? '#3a4050' : 'var(--hairline)', btnBg: mPanel ? '#3a4050' : 'var(--surface-card)', btnFg: mPanel ? '#ffffff' : 'var(--ink)', btnText: mPanel ? 'Hide layers' : 'Layers',
@@ -6374,6 +6398,7 @@ class Component extends DCLogic {
       ],
       strollT: [lyrItem('far', 'Hide strolls with no rapid transit', 'No subway station or streetcar within about a 15 min walk', 'display: none;')],
       mapT: [
+        lyrItem('marks', 'Landmarks', 'Well-known places like the CN Tower, to help you see where each stroll is', SW + 'height: 16px; width: 16px; margin: 0 3px; border: 1.5px solid #274490; border-radius: 4px; background: #e9eefb;'),
         lyrItem('hoods', 'Neighbourhoods', 'The City’s 158 neighbourhoods, with their names when you zoom in', SW + 'height: 0; border-top: 2px dashed #7d74a6;'),
         lyrItem('order', 'Walking order', 'Joins each stroll’s stops in the order you walk them', SW + 'height: 0; border-top: 2px dotted var(--muted);')
       ],

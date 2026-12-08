@@ -401,7 +401,7 @@
     };
     var base = props.base || {}, kids = [];
     /* layers: which overlays are on. showTransit:false still turns every transit layer off (older callers). */
-    var L = Object.assign({ lines: true, cars: true, bus: false, hoods: false, order: false }, props.layers || {});
+    var L = Object.assign({ lines: true, cars: true, bus: false, hoods: false, order: false, marks: true }, props.layers || {});
     if (props.showTransit === false) { L.lines = false; L.cars = false; L.bus = false; }
     var normSt = function (n) { return String(n || '').toUpperCase().replace(/ STATION$/, '').replace(/[^A-Z0-9]+/g, ' ').trim(); };
     var accOf = function (n) { var e = base.elev || {}; return e[normSt(n)] || null; };
@@ -514,6 +514,20 @@
         if (mx == null) return;
         placed.push([mx, my, rad]);
         kids.push(h('text', { key: 'sn' + i, className: cx('st-cmap-strlabel', st.major && 'is-major'), x: mx, y: my, transform: 'rotate(' + ang.toFixed(1) + ' ' + mx.toFixed(1) + ' ' + my.toFixed(1) + ')' }, st.name));
+      });
+    }
+    // V4 landmarks: line drawings standing on their real spot (the drawing's base sits on the point). Under the strolls, never tappable.
+    // Far out they shrink and the less central ones give way, so downtown doesn't pile up; names appear once zoomed in.
+    if (L.marks && props.landmarks && props.landmarks.length) {
+      var lmS = view.mpp > 60 ? 30 : view.mpp > 20 ? 38 : 48, lmPut = [], lmName = view.mpp <= 22;
+      props.landmarks.forEach(function (m) {
+        var q = P(m.lat, m.lon); if (!inView(q, lmS)) return;
+        if (lmPut.some(function (o) { return Math.abs(o[0] - q[0]) < lmS * 0.85 && Math.abs(o[1] - q[1]) < lmS * 0.85; })) return;
+        lmPut.push(q);
+        kids.push(h('g', { key: 'lm' + m.id, className: 'st-cmap-lm', role: 'img', 'aria-label': 'Landmark: ' + m.name },
+          h('title', null, m.name),
+          h('image', { href: m.src, x: q[0] - lmS / 2, y: q[1] - lmS, width: lmS, height: lmS, preserveAspectRatio: 'xMidYMax meet' }),
+          lmName ? h('text', { className: 'st-cmap-lmlabel', x: q[0], y: q[1] + 8 }, m.name) : null));
       });
     }
     var gesturing = !!(pinch.current || (dz && dz.current && dz.current.slid)) || Object.keys(ptrs.current).length >= 2;
