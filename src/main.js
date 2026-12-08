@@ -14,7 +14,7 @@ import './page.css';
 import './generated/prototype.css';
 import { mountPrototype } from './runtime/player.js';
 
-const STORE_KEY = 'strollto.prototype.v35.b35'; // V3.5 keeps its own progress, apart from V1, V2, V2.5 and V3 // must match STROLL_KEY in design/Main.dc.html
+const STORE_KEY = 'strollto.prototype.v4.b4'; // V4 keeps its own progress, apart from V1, V2, V2.5, V3 and V3.5 // must match STROLL_KEY in design/Main.dc.html
 const params = new URLSearchParams(location.search);
 const forced = params.get('view');
 const deepLink = () => ['s', 'cmp', 'screen'].some((k) => params.has(k));

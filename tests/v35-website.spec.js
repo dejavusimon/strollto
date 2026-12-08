@@ -53,7 +53,7 @@ test('website stroll page: gallery strip, full-screen photos on black with their
 });
 
 test('map: a finished stroll has a green check beside its number (phone and website)', async ({ page }) => {
-  await page.addInitScript(() => { if (!sessionStorage.getItem('s')) { sessionStorage.setItem('s', '1'); localStorage.setItem('strollto.prototype.v35.b35', JSON.stringify({ history: [{ strollId: 'danforth', at: Date.now() }] })); } });
+  await page.addInitScript(() => { if (!sessionStorage.getItem('s')) { sessionStorage.setItem('s', '1'); localStorage.setItem('strollto.prototype.v4.b4', JSON.stringify({ history: [{ strollId: 'danforth', at: Date.now() }] })); } });
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('./?view=computer&page=map'); await page.waitForTimeout(1500);
   await expect(page.locator('.st-cmap-done')).toHaveCount(1);
