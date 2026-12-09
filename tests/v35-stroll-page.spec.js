@@ -33,13 +33,21 @@ test('ending part way: Back from the overview asks, then the finish page with wa
   await page.goto('./?s=danforth&from=switch'); await page.waitForTimeout(1000);
   await page.getByRole('button', { name: /Start stroll/ }).first().click(); await page.waitForTimeout(500);
   await expect(page.getByText(/press and hold the arrow to skip/)).toHaveCount(0);   // no skip tip
-  // while walking (V3.5, 29 Nov): Previous stop on the left, Skip stop in the middle, I'm here on the right, all on screen
+  // while walking (V4, 9 Dec): at Stop 1 there is no Previous; Skip in the middle, I'm here the big button on the right
   await page.getByRole('button', { name: /^Walk to Stop \d+$/ }).first().click(); await page.waitForTimeout(500);
-  const row = await page.locator('.rp-walk .v35wc-b').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return [e.textContent.trim(), r.left, r.right]; }));
-  expect(row.map((r) => r[0])).toEqual(['Previous stop', 'Skip stop', 'I’m here']);
-  expect(row[0][1]).toBeLessThan(row[1][1]); expect(row[1][1]).toBeLessThan(row[2][1]); expect(row[2][2]).toBeLessThanOrEqual(390 - 14);
-  // Previous stop goes back to the stop just left
-  await page.getByRole('button', { name: /^Previous stop/ }).click(); await page.waitForTimeout(600);
+  let row = await page.locator('.rp-walk .v35wc-b').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return [e.textContent.trim(), r.left, r.right]; }));
+  expect(row.map((r) => r[0])).toEqual(['Skip', 'I’m here']);
+  expect(row[1][2] - row[1][1]).toBeGreaterThan(row[0][2] - row[0][1]); expect(row[1][2]).toBeLessThanOrEqual(390 - 14);
+  // the header's Back returns to the stop just left
+  await page.getByRole('button', { name: /^Back to Stop 1/ }).click(); await page.waitForTimeout(600);
+  await expect(page.getByText('You’re at Stop 1', { exact: true }).first()).toBeVisible();
+  await page.getByRole('button', { name: /^Walk to Stop \d+$/ }).first().click(); await page.waitForTimeout(500);
+  await page.getByRole('button', { name: 'I’m here' }).first().click(); await page.waitForTimeout(600);
+  // from Stop 2 on, Previous (left) goes to the stop before the one just left
+  await page.getByRole('button', { name: /^Walk to Stop \d+$/ }).first().click(); await page.waitForTimeout(500);
+  row = await page.locator('.rp-walk .v35wc-b').evaluateAll((els) => els.map((e) => e.textContent.trim()));
+  expect(row).toEqual(['Previous', 'Skip', 'I’m here']);
+  await page.getByRole('button', { name: /^Previous stop, Stop 1/ }).click(); await page.waitForTimeout(600);
   await expect(page.getByText('You’re at Stop 1', { exact: true }).first()).toBeVisible();
   await page.getByRole('button', { name: /^Walk to Stop \d+$/ }).first().click(); await page.waitForTimeout(500);
   await page.getByRole('button', { name: 'I’m here' }).first().click(); await page.waitForTimeout(600);
