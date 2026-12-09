@@ -10,7 +10,8 @@
   --accent-soft: #fdf0cf;
   --on-accent: #1f2430;
   --accent-ink: #6e4d00;
-  --success: #2e7d4f;
+  --accent-icon: #996900;
+  --success: #25683f;
   --success-soft: #e3f1e8;
   --success-ink: #1f5e3a;
   --on-success: #ffffff;
@@ -22,7 +23,7 @@
   --muted: #596070;
   --hairline: #e3dfd8;
   --hairline-soft: #eeeae4;
-  --border-strong: #878d99;
+  --border-strong: #737985;
   --canvas: #faf8f5;
   --surface-card: #ffffff;
   --surface-soft: #f3f0ea;
