@@ -613,7 +613,7 @@
 <button type="button" class="st-sheet-handle sheet-grab" aria-expanded="{{mp.openStr}}" aria-label="{{mp.handleLabel}}" onClick="{{mp.toggleSheet}}" onPointerDown="{{mp.onHandleDown}}" onPointerMove="{{mp.onHandleMove}}" onPointerUp="{{mp.onHandleUp}}" onPointerCancel="{{mp.onHandleUp}}"><span></span></button>
 <sc-if value="{{mp.showSearch}}" hint-placeholder-val="{{true}}">
 <div onTouchStart="{{mp.onSheetTouch}}" onTouchMove="{{mp.onSheetDrag}}" style="flex: none; display: flex; flex-direction: column; gap: 8px; padding: 0 16px 8px;">
-<div class="v35tour-map" style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px;">
+<div class="v35tour-map" ref="{{mp.rowRef}}" style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px;">
 <button type="button" class="st-btn st-btn-secondary st-btn-sm map-mode" aria-pressed="{{mp.pickStr}}" onClick="{{mp.startStation}}"><x-import component-from-global-scope="StrollTO.Icon" name="transit"></x-import><span>Start from a station</span></button>
 <button type="button" class="st-btn st-btn-secondary st-btn-sm map-mode" aria-pressed="{{mp.nearStr}}" onClick="{{mp.nearMe}}"><x-import component-from-global-scope="StrollTO.Icon" name="locate"></x-import><span>Strolls near me</span></button>
 </div>
@@ -6336,6 +6336,7 @@ class Component extends DCLogic {
       base: MAP_BASE, w: P.bare ? Number(P.frameWidth || 375) : 375, h: mapH, sheetH: sheetH, focus: focus,
       strolls: MAP_STROLLS.filter(function (r) { return shownR(r) || (selR && r.id === selR.id); }).map(function (r) { return { id: r.id, lat: r.lat, lon: r.lon, count: r.count, pilot: r.pilot, tag: r.pilot ? 'Guided walk' : '', far: r.transit.far, stops: r.stops, route: r.route || null, done: (S.history || []).some(function (f) { return f.strollId === r.id; }) }; }), // V3.5: finished strolls get a green check, like the List
       layers: { lines: mL.lines, cars: mL.cars, bus: mL.bus, hoods: mL.hoods, order: mL.order, marks: mL.marks }, stepFree: !!mL.stepFree, landmarks: MAP_LANDMARKS,
+      rowRef: function (el) { if (!el) return; var h = el.getBoundingClientRect().height; if (h && Math.abs(h - ((self.state && self.state.mapRowH) || 44)) > 1) self.setState({ mapRowH: h }); },
       // V4 (9 Dec): stop counts on the pins only once zoomed in more than 20% past the opening view
       numMpp: mapFit(MAP_HOME_BOX, mapH, MAP_SHEET, 'p-home').mpp / 1.2,
       maxMpp: mapFit(MAP_CITY_BOX, mapH, 0, 'max').mpp * 1.15, // can't zoom out much past the whole city
@@ -8155,7 +8156,9 @@ class Component extends DCLogic {
   var base = Component.prototype.renderVals;
   Component.prototype.renderVals = function () {
     var on = !!(this.props && this.props.v2);
-    MAP_TOP = on ? 76 : 180; MAP_SHEET = on ? 152 : 200; // V4 (9 Dec): the Map sheet opens showing just Start from a station and Strolls near me; pull up for the list
+    // V4 (9 Dec): the Map sheet opens showing just Start from a station and Strolls near me (measured, so the buttons stay above the nav bar when their labels wrap on a narrow phone); pull up for the list
+    var rowH = (this.state && this.state.mapRowH) || 44;
+    MAP_TOP = on ? 76 : 180; MAP_SHEET = on ? Math.round(108 + rowH) : 200;
     var r = base.apply(this, arguments);
     if (!on) {
       r.v2 = v2Off(r);

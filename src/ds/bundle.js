@@ -542,7 +542,7 @@
     // further out the pins are plain dots: solid blue for a guided walk, hollow blue for the rest
     var nums = props.numMpp == null || view.mpp < props.numMpp;
     var drawPin = function (r, q) {
-      var big = !!r.pilot, rr = nums ? (big ? 15 : 11) : (big ? 12 : 8);
+      var big = !!r.pilot, rr = nums ? (big ? 15 : 11) : (big ? 6 : 4);
       var g = [h('circle', { key: 'h', className: 'st-cmap-hit', cx: q[0], cy: q[1], r: 22 }),
         h('circle', { key: 'c', className: cx('st-cmap-pin', big && 'is-pilot', r.id === sel && 'is-sel', !nums && 'is-dot'), cx: q[0], cy: q[1], r: rr })];
       if (nums) g.push(h('text', { key: 't', className: cx('st-cmap-pinnum', big && 'is-pilot'), x: q[0], y: q[1] + 0.5 }, String(r.count)));
