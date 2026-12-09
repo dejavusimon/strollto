@@ -538,16 +538,19 @@
     var sel = props.selectedId, strolls = props.strolls || [];
     var click = function (fn) { return function (e) { if (moved.current) return; if (e) e.stopPropagation(); fn(); }; };
     var faded = function (r) { return (props.reachIds && props.reachIds.indexOf(r.id) < 0) || (sel && r.id !== sel); };
+    // V4: the stop counts (and the not-step-free slash, and the Guided walk tag) only once zoomed in past props.numMpp;
+    // further out the pins are plain dots: solid blue for a guided walk, hollow blue for the rest
+    var nums = props.numMpp == null || view.mpp < props.numMpp;
     var drawPin = function (r, q) {
-      var big = !!r.pilot, rr = big ? 15 : 11;
+      var big = !!r.pilot, rr = nums ? (big ? 15 : 11) : (big ? 12 : 8);
       var g = [h('circle', { key: 'h', className: 'st-cmap-hit', cx: q[0], cy: q[1], r: 22 }),
-        h('circle', { key: 'c', className: cx('st-cmap-pin', big && 'is-pilot', r.id === sel && 'is-sel'), cx: q[0], cy: q[1], r: rr }),
-        h('text', { key: 't', className: cx('st-cmap-pinnum', big && 'is-pilot'), x: q[0], y: q[1] + 0.5 }, String(r.count))];
+        h('circle', { key: 'c', className: cx('st-cmap-pin', big && 'is-pilot', r.id === sel && 'is-sel', !nums && 'is-dot'), cx: q[0], cy: q[1], r: rr })];
+      if (nums) g.push(h('text', { key: 't', className: cx('st-cmap-pinnum', big && 'is-pilot'), x: q[0], y: q[1] + 0.5 }, String(r.count)));
       // V3.5: a finished stroll gets a green check on the left of its number, the same size as the number's circle
       if (r.done) g.push(h('g', { key: 'done', className: 'st-cmap-done' }, h('circle', { cx: q[0] - rr * 2 + 1, cy: q[1], r: rr }),
         h('path', { d: 'M' + (q[0] - rr * 2 + 1 - rr * 0.42) + ' ' + q[1] + 'l' + (rr * 0.3) + ' ' + (rr * 0.32) + 'l' + (rr * 0.56) + ' ' + (-rr * 0.62) })));
-      if (r.far) g.push(h('g', { key: 'far' }, h('circle', { className: 'st-cmap-far', cx: q[0] + rr - 2, cy: q[1] + rr - 2, r: 7 }), h('path', { className: 'st-cmap-farmark', d: 'M' + (q[0] + rr - 6) + ' ' + (q[1] + rr - 6) + 'l8 8' })));
-      if (big && r.tag) {
+      if (r.far && nums) g.push(h('g', { key: 'far' }, h('circle', { className: 'st-cmap-far', cx: q[0] + rr - 2, cy: q[1] + rr - 2, r: 7 }), h('path', { className: 'st-cmap-farmark', d: 'M' + (q[0] + rr - 6) + ' ' + (q[1] + rr - 6) + 'l8 8' })));
+      if (big && r.tag && nums) {
         var tw = r.tag.length * 6.3 + 14;
         g.push(h('g', { key: 'tag' }, h('rect', { className: 'st-cmap-tag', x: q[0] + rr + 4, y: q[1] - 10, width: tw, height: 20, rx: 10 }),
           h('text', { className: 'st-cmap-tagtext', x: q[0] + rr + 4 + tw / 2, y: q[1] + 0.5 }, r.tag)));
