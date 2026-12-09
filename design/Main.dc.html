@@ -1603,20 +1603,26 @@
 </sc-if>
 <sc-if value="{{cam.open}}" hint-placeholder-val="{{false}}">
 <div aria-hidden="true" style="position: absolute; inset: 0; z-index: 5; background: var(--scrim);"></div>
-<section role="dialog" aria-modal="true" aria-labelledby="cam-title" style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 6; display: flex; flex-direction: column; gap: 16px; padding: 24px 16px 20px; background: var(--surface-card); border-radius: 20px 20px 0 0; box-shadow: var(--shadow-sheet);">
+<section role="dialog" aria-modal="true" aria-labelledby="cam-title" style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 6; display: flex; flex-direction: column; gap: 14px; padding: 20px 16px 18px; background: var(--surface-card); border-radius: 20px 20px 0 0; box-shadow: var(--shadow-sheet);">
 <div style="display: flex; align-items: center; gap: 12px;">
-<svg width="44" height="60" viewBox="0 0 44 60" aria-hidden="true" style="flex: none;"><rect x="4" y="4" width="36" height="52" rx="18" style="fill: var(--accent); stroke: var(--on-accent); stroke-width: 2.5;"></rect><circle cx="16" cy="22" r="3" style="fill: var(--on-accent);"></circle><circle cx="28" cy="22" r="3" style="fill: var(--on-accent);"></circle></svg>
-<span style="display: inline-block; padding: 2px 8px; border-radius: 9999px; background: var(--surface-card); color: var(--ink); font-size: 12px; line-height: 1.33; font-weight: 600; box-shadow: var(--shadow-float); white-space: nowrap;">Buddy (placeholder)</span>
+<span class="say-bob" aria-hidden="true" style="flex: none; display: grid; place-items: center; width: 60px; height: 60px; border-radius: 9999px; background: var(--accent-soft, #FDF0CF);"><svg width="34" height="50" viewBox="0 0 44 60"><rect x="4" y="4" width="36" height="52" rx="18" style="fill: var(--accent); stroke: var(--on-accent); stroke-width: 2.5;"></rect><circle cx="16" cy="22" r="3" style="fill: var(--on-accent);"></circle><circle cx="28" cy="22" r="3" style="fill: var(--on-accent);"></circle><ellipse cx="22" cy="34" rx="5" ry="2.2" style="fill: var(--on-accent);"></ellipse></svg></span>
+<div style="display: flex; flex-direction: column; gap: 4px;">
+<h2 id="cam-title" style="margin: 0; font-size: 22px; line-height: 1.2; font-weight: 700; letter-spacing: -0.18px;">Meet your buddy on the street</h2>
+<p style="margin: 0; font-size: 15px; line-height: 1.45; color: var(--body);">Your phone’s camera shows the street in front of you, with your walking buddy standing on it, like a friend walking ahead.</p>
+</div></div>
+<ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px;">
+<li style="display: flex; gap: 12px; align-items: flex-start;"><span aria-hidden="true" style="flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 9999px; background: var(--primary-soft, #E6EBF5); color: var(--primary);"><x-import component-from-global-scope="StrollTO.Icon" name="phone" size="{{n22}}"></x-import></span><span style="display: flex; flex-direction: column; gap: 2px;"><span style="font-size: 16px; line-height: 1.3; font-weight: 600; color: var(--ink);">Hold your phone up, like taking a photo</span><span style="font-size: 14px; line-height: 1.43; color: var(--body);">Point it at the street ahead. The camera is only on while this view is open.</span></span></li>
+<li style="display: flex; gap: 12px; align-items: flex-start;"><span aria-hidden="true" style="flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 9999px; background: var(--primary-soft, #E6EBF5); color: var(--primary);"><x-import component-from-global-scope="StrollTO.Icon" name="eye" size="{{n22}}"></x-import></span><span style="display: flex; flex-direction: column; gap: 2px;"><span style="font-size: 16px; line-height: 1.3; font-weight: 600; color: var(--ink);">Find your buddy on the screen</span><span style="font-size: 14px; line-height: 1.43; color: var(--body);">It stands where the next stop is and points the way. Turn slowly if you don’t see it yet.</span></span></li>
+<li style="display: flex; gap: 12px; align-items: flex-start;"><span aria-hidden="true" style="flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 9999px; background: var(--primary-soft, #E6EBF5); color: var(--primary);"><x-import component-from-global-scope="StrollTO.Icon" name="walk" size="{{n22}}"></x-import></span><span style="display: flex; flex-direction: column; gap: 2px;"><span style="font-size: 16px; line-height: 1.3; font-weight: 600; color: var(--ink);">Lower your phone to walk</span><span style="font-size: 14px; line-height: 1.43; color: var(--body);">Your buddy waits for you. Keep your eyes on the sidewalk and the traffic, not the screen.</span></span></li>
+</ol>
+<p style="margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--canvas); font-size: 14px; line-height: 1.43; color: var(--body);"><strong style="color: var(--ink);">Nothing is recorded or saved.</strong> {{cam.text}} Close the view any time with <strong style="color: var(--ink);">Back to map</strong> at the bottom left.</p>
+<div style="display: flex; flex-direction: column; gap: 6px;">
+<sc-if value="{{lk.allowOn}}" hint-placeholder-val="{{false}}"><a class="st-btn st-btn-primary st-btn-full" href="{{lk.allow}}"><span>{{cam.primary}}</span></a></sc-if>
+<sc-if value="{{lk.allowOff}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="StrollTO.Button" full-width="{{yes}}" on-click="{{allowCamera}}">{{cam.primary}}</x-import></sc-if>
+<sc-if value="{{cam.first}}" hint-placeholder-val="{{true}}"><sc-if value="{{lk.notNowOn}}" hint-placeholder-val="{{false}}"><a class="st-btn st-btn-secondary st-btn-full" href="{{lk.notNow}}"><span>Not now, stay on the map</span></a></sc-if>
+<sc-if value="{{lk.notNowOff}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="StrollTO.Button" variant="secondary" full-width="{{yes}}" on-click="{{notNow}}">Not now, stay on the map</x-import></sc-if></sc-if>
 </div>
-<h2 id="cam-title" style="margin: 0; font-size: 20px; line-height: 1.2; font-weight: 600; letter-spacing: -0.18px;">Walk with a buddy?</h2>
-<p style="margin: 0; font-size: 16px; line-height: 1.5; color: var(--body);">{{cam.text}}</p>
-<div style="display: flex; flex-direction: column; gap: 8px;">
-<sc-if value="{{lk.allowOn}}" hint-placeholder-val="{{false}}"><a class="st-btn st-btn-primary st-btn-full" href="{{lk.allow}}"><span>Allow camera</span></a></sc-if>
-<sc-if value="{{lk.allowOff}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="StrollTO.Button" full-width="{{yes}}" on-click="{{allowCamera}}">Allow camera</x-import></sc-if>
-<sc-if value="{{lk.notNowOn}}" hint-placeholder-val="{{false}}"><a class="st-btn st-btn-secondary st-btn-full" href="{{lk.notNow}}"><span>Not now</span></a></sc-if>
-<sc-if value="{{lk.notNowOff}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="StrollTO.Button" variant="secondary" full-width="{{yes}}" on-click="{{notNow}}">Not now</x-import></sc-if>
-</div>
-<p style="margin: 0; font-size: 13px; line-height: 1.23; color: var(--muted);">You can finish the whole stroll without the buddy.</p>
+<p style="margin: -2px 0 0; text-align: center; font-size: 12px; line-height: 1.33; color: var(--muted);">{{cam.foot}}</p>
 </section>
 </sc-if>
 </div>
@@ -1625,14 +1631,41 @@
 <!-- ============ 5 · AR WALKING VIEW ============ -->
 <sc-if value="{{isAr}}" hint-placeholder-val="{{false}}">
 <div aria-label="Buddy view: walking to the next stop" style="position: relative; flex: 1; min-height: 0; overflow: hidden; background: var(--ink);">
+<sc-if value="{{cam.openAr}}" hint-placeholder-val="{{false}}">
+<div aria-hidden="true" style="position: absolute; inset: 0; z-index: 5; background: var(--scrim);"></div>
+<section role="dialog" aria-modal="true" aria-labelledby="cam-title-ar" style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 6; display: flex; flex-direction: column; gap: 14px; padding: 20px 16px 18px; background: var(--surface-card); border-radius: 20px 20px 0 0; box-shadow: var(--shadow-sheet);">
+<div style="display: flex; align-items: center; gap: 12px;">
+<span class="say-bob" aria-hidden="true" style="flex: none; display: grid; place-items: center; width: 60px; height: 60px; border-radius: 9999px; background: var(--accent-soft, #FDF0CF);"><svg width="34" height="50" viewBox="0 0 44 60"><rect x="4" y="4" width="36" height="52" rx="18" style="fill: var(--accent); stroke: var(--on-accent); stroke-width: 2.5;"></rect><circle cx="16" cy="22" r="3" style="fill: var(--on-accent);"></circle><circle cx="28" cy="22" r="3" style="fill: var(--on-accent);"></circle><ellipse cx="22" cy="34" rx="5" ry="2.2" style="fill: var(--on-accent);"></ellipse></svg></span>
+<div style="display: flex; flex-direction: column; gap: 4px;">
+<h2 id="cam-title-ar" style="margin: 0; font-size: 22px; line-height: 1.2; font-weight: 700; letter-spacing: -0.18px;">Meet your buddy on the street</h2>
+<p style="margin: 0; font-size: 15px; line-height: 1.45; color: var(--body);">Your phone’s camera shows the street in front of you, with your walking buddy standing on it, like a friend walking ahead.</p>
+</div></div>
+<ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px;">
+<li style="display: flex; gap: 12px; align-items: flex-start;"><span aria-hidden="true" style="flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 9999px; background: var(--primary-soft, #E6EBF5); color: var(--primary);"><x-import component-from-global-scope="StrollTO.Icon" name="phone" size="{{n22}}"></x-import></span><span style="display: flex; flex-direction: column; gap: 2px;"><span style="font-size: 16px; line-height: 1.3; font-weight: 600; color: var(--ink);">Hold your phone up, like taking a photo</span><span style="font-size: 14px; line-height: 1.43; color: var(--body);">Point it at the street ahead. The camera is only on while this view is open.</span></span></li>
+<li style="display: flex; gap: 12px; align-items: flex-start;"><span aria-hidden="true" style="flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 9999px; background: var(--primary-soft, #E6EBF5); color: var(--primary);"><x-import component-from-global-scope="StrollTO.Icon" name="eye" size="{{n22}}"></x-import></span><span style="display: flex; flex-direction: column; gap: 2px;"><span style="font-size: 16px; line-height: 1.3; font-weight: 600; color: var(--ink);">Find your buddy on the screen</span><span style="font-size: 14px; line-height: 1.43; color: var(--body);">It stands where the next stop is and points the way. Turn slowly if you don’t see it yet.</span></span></li>
+<li style="display: flex; gap: 12px; align-items: flex-start;"><span aria-hidden="true" style="flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 9999px; background: var(--primary-soft, #E6EBF5); color: var(--primary);"><x-import component-from-global-scope="StrollTO.Icon" name="walk" size="{{n22}}"></x-import></span><span style="display: flex; flex-direction: column; gap: 2px;"><span style="font-size: 16px; line-height: 1.3; font-weight: 600; color: var(--ink);">Lower your phone to walk</span><span style="font-size: 14px; line-height: 1.43; color: var(--body);">Your buddy waits for you. Keep your eyes on the sidewalk and the traffic, not the screen.</span></span></li>
+</ol>
+<p style="margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--canvas); font-size: 14px; line-height: 1.43; color: var(--body);"><strong style="color: var(--ink);">Nothing is recorded or saved.</strong> {{cam.text}} Close the view any time with <strong style="color: var(--ink);">Back to map</strong> at the bottom left.</p>
+<div style="display: flex; flex-direction: column; gap: 6px;">
+<sc-if value="{{lk.allowOn}}" hint-placeholder-val="{{false}}"><a class="st-btn st-btn-primary st-btn-full" href="{{lk.allow}}"><span>{{cam.primary}}</span></a></sc-if>
+<sc-if value="{{lk.allowOff}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="StrollTO.Button" full-width="{{yes}}" on-click="{{allowCamera}}">{{cam.primary}}</x-import></sc-if>
+<sc-if value="{{cam.first}}" hint-placeholder-val="{{true}}"><sc-if value="{{lk.notNowOn}}" hint-placeholder-val="{{false}}"><a class="st-btn st-btn-secondary st-btn-full" href="{{lk.notNow}}"><span>Not now, stay on the map</span></a></sc-if>
+<sc-if value="{{lk.notNowOff}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="StrollTO.Button" variant="secondary" full-width="{{yes}}" on-click="{{notNow}}">Not now, stay on the map</x-import></sc-if></sc-if>
+</div>
+<p style="margin: -2px 0 0; text-align: center; font-size: 12px; line-height: 1.33; color: var(--muted);">{{cam.foot}}</p>
+</section>
+</sc-if>
 <div style="position: absolute; inset: 0;">
 <x-import component-from-global-scope="StrollTO.PhotoPlate" scene="{{arWalk.scene}}" src="{{arWalk.src}}" alt="{{arWalk.alt}}" class-name="st-photo-fill st-photo-flush"></x-import>
 </div>
 <svg aria-hidden="true" width="375" height="812" viewBox="0 0 375 812" preserveAspectRatio="none" style="position: absolute; inset: 0; width: 100%; height: 100%;"><polygon points="20,812 355,812 214,470 161,470" style="fill: var(--surface-card); fill-opacity: 0.28;"></polygon></svg>
 <div style="position: absolute; top: 12px; left: 12px; right: 12px; display: flex; flex-direction: column; gap: 8px;">
+<div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;">
 <div style="padding: 10px 14px; border-radius: 14px; background: var(--surface-card); box-shadow: var(--shadow-float);">
 <p style="margin: 0; font-size: 13px; line-height: 1.23; font-weight: 500; color: var(--muted);">Stop {{n}} of {{M}}</p>
 <p style="margin: 2px 0 0; font-size: 16px; line-height: 1.3; font-weight: 600; color: var(--ink);">Next: {{next.name}} · {{next.mText}} · {{next.minShort}}</p>
+</div>
+<button type="button" class="st-focus" aria-label="How the buddy view works" onClick="{{cam.help}}" style="flex: none; display: grid; place-items: center; width: 48px; height: 48px; border: 0; border-radius: 9999px; background: var(--surface-card); color: var(--primary); font: inherit; font-size: 22px; font-weight: 700; box-shadow: var(--shadow-float); cursor: pointer;">?</button>
 </div>
 <sc-if value="{{lk.arriveOn}}" hint-placeholder-val="{{false}}"><a href="{{lk.arrive}}" style="align-self: flex-end; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 2px dashed var(--ink); border-radius: 8px; background: var(--surface-card); color: var(--ink); font-size: 13px; line-height: 1.23; font-weight: 600; text-decoration: none;">Prototype only · Simulate arrival</a></sc-if>
 <sc-if value="{{lk.arriveOff}}" hint-placeholder-val="{{true}}"><button type="button" class="st-focus" onClick="{{simulateArrival}}" style="align-self: flex-end; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 2px dashed var(--ink); border-radius: 8px; background: var(--surface-card); color: var(--ink); font: inherit; font-size: 13px; line-height: 1.23; font-weight: 600; cursor: pointer;">Prototype only · Simulate arrival</button></sc-if>
@@ -1644,8 +1677,8 @@
 <span style="display: inline-block; padding: 2px 8px; border-radius: 9999px; background: var(--surface-card); color: var(--ink); font-size: 12px; line-height: 1.33; font-weight: 600; box-shadow: var(--shadow-float); white-space: nowrap;">Buddy (placeholder)</span>
 </div>
 <div style="position: absolute; left: 16px; right: 16px; bottom: 20px; display: flex; justify-content: space-between; align-items: center; gap: 10px;">
-<sc-if value="{{lk.mapViewOn}}" hint-placeholder-val="{{false}}"><a class="st-focus pill-morph" href="{{lk.mapView}}" aria-label="Exit VR" style="display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: 48px; height: 48px; padding: 0 {{arUi.padX}}; border: 1px solid var(--hairline); border-radius: 9999px; background: var(--surface-card); color: var(--ink); font: inherit; font-size: 16px; font-weight: 600; box-shadow: 0 3px 10px rgba(31,36,48,0.22); cursor: pointer; text-decoration: none; white-space: nowrap;"><x-import component-from-global-scope="StrollTO.Icon" name="route"></x-import><span class="pill-lab" style="max-width: {{arUi.labW}}; margin-left: {{arUi.labM}}; opacity: {{arUi.labO}};">Exit VR</span></a></sc-if>
-<sc-if value="{{lk.mapViewOff}}" hint-placeholder-val="{{true}}"><button type="button" class="st-focus pill-morph" aria-label="Exit VR" onClick="{{mapView}}" style="display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: 48px; height: 48px; padding: 0 {{arUi.padX}}; border: 1px solid var(--hairline); border-radius: 9999px; background: var(--surface-card); color: var(--ink); font: inherit; font-size: 16px; font-weight: 600; box-shadow: 0 3px 10px rgba(31,36,48,0.22); cursor: pointer; text-decoration: none; white-space: nowrap;"><x-import component-from-global-scope="StrollTO.Icon" name="route"></x-import><span class="pill-lab" style="max-width: {{arUi.labW}}; margin-left: {{arUi.labM}}; opacity: {{arUi.labO}};">Exit VR</span></button></sc-if>
+<sc-if value="{{lk.mapViewOn}}" hint-placeholder-val="{{false}}"><a class="st-focus pill-morph" href="{{lk.mapView}}" aria-label="Back to map" style="display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: 48px; height: 48px; padding: 0 {{arUi.padX}}; border: 1px solid var(--hairline); border-radius: 9999px; background: var(--surface-card); color: var(--ink); font: inherit; font-size: 16px; font-weight: 600; box-shadow: 0 3px 10px rgba(31,36,48,0.22); cursor: pointer; text-decoration: none; white-space: nowrap;"><x-import component-from-global-scope="StrollTO.Icon" name="route"></x-import><span class="pill-lab" style="max-width: {{arUi.labW}}; margin-left: {{arUi.labM}}; opacity: {{arUi.labO}};">Back to map</span></a></sc-if>
+<sc-if value="{{lk.mapViewOff}}" hint-placeholder-val="{{true}}"><button type="button" class="st-focus pill-morph" aria-label="Back to map" onClick="{{mapView}}" style="display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: 48px; height: 48px; padding: 0 {{arUi.padX}}; border: 1px solid var(--hairline); border-radius: 9999px; background: var(--surface-card); color: var(--ink); font: inherit; font-size: 16px; font-weight: 600; box-shadow: 0 3px 10px rgba(31,36,48,0.22); cursor: pointer; text-decoration: none; white-space: nowrap;"><x-import component-from-global-scope="StrollTO.Icon" name="route"></x-import><span class="pill-lab" style="max-width: {{arUi.labW}}; margin-left: {{arUi.labM}}; opacity: {{arUi.labO}};">Back to map</span></button></sc-if>
 
 <sc-if value="{{say.has}}" hint-placeholder-val="{{false}}"><button type="button" class="st-focus" aria-label="{{say.arAria}}" aria-pressed="{{say.pressed}}" onClick="{{say.arGo}}" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; box-sizing: border-box; min-width: 48px; height: 48px; padding: 0 18px; border: 0; border-radius: 9999px; background: var(--primary); color: var(--on-primary); font: inherit; font-size: 16px; font-weight: 600; box-shadow: 0 3px 10px rgba(31,36,48,0.22); cursor: pointer; white-space: nowrap;"><x-import component-from-global-scope="StrollTO.Icon" name="{{say.arIcon}}" size="{{n18}}"></x-import><span>{{say.arLabel}}</span></button></sc-if>
 </div>
@@ -5773,11 +5806,14 @@ class Component extends DCLogic {
       playStatus: tVoice ? (playing ? 'Playing · ' + tVoice.length : 'Clip ready · ' + tVoice.length) : '',
       playAria: tVoice ? (playing ? 'Pause ' + tVoice.name + '’s clip' : 'Play ' + tVoice.name + '’s clip') : ''
     };
+    // V4 (9 Dec): the first tap on Buddy opens a guide written for people who have never used a camera view like this;
+    // it shows once (the camera is remembered), and the ? in the buddy view brings it back
     var cam = {
-      open: screen === 'stop' && cameraAsk,
-      text: loc
-        ? 'Your buddy appears on the street through your camera, and nothing is recorded or saved.'
-        : 'Your buddy appears on the street through your camera and uses your location to lead the way; nothing is recorded or saved.'
+      open: screen === 'stop' && cameraAsk, openAr: screen === 'ar' && cameraAsk, first: screen !== 'ar',
+      primary: screen === 'ar' ? 'Got it' : 'Show me my buddy',
+      foot: screen === 'ar' ? 'Tap ? any time to see this again.' : (S.cameraAllowed ? 'Tap ? in the buddy view to see this again.' : 'Next, your phone asks to allow the camera. Tap ? in the buddy view to see this again.'),
+      text: loc ? 'No photos, no video. Your location stays on this phone.' : 'No photos, no video. The buddy uses your location to lead the way, and it stays on this phone.',
+      help: function () { self.setState({ cameraAsk: true }); }
     };
 
 
@@ -7531,7 +7567,7 @@ class Component extends DCLogic {
         cardId: row.rowId, cardBd: row.hi ? 'var(--primary)' : 'var(--hairline)', cardBw: row.hi ? '2px' : '1px' };
     });
     return {
-      yes: true, nil: null, n16: 16, n18: 18, n29: 29, n36: 36,
+      yes: true, nil: null, n16: 16, n18: 18, n22: 22, n29: 29, n36: 36,
       demo: !!P.demo, notDemo: !P.demo,
       cmp: cmp, featured: featured, featNear: featNear, web: web, tour: tour, jump: jump,
       appCode: (function () {
@@ -7631,10 +7667,10 @@ class Component extends DCLogic {
             self.follow(e, 'hdrHide');
           } };
       })(),
-      // buddy view: Exit VR is a circle while walking and opens into a pill when standing still (prototype: simulated)
+      // buddy view: Back to map is a circle while walking and opens into a pill when standing still (prototype: simulated)
       arUi: (function () {
         var w = !!S.arWalking;
-        return { padX: w ? '0px' : '18px', labW: w ? '0px' : '90px', labM: w ? '0px' : '8px', labO: w ? '0' : '1', walkStr: w ? 'true' : 'false',
+        return { padX: w ? '0px' : '18px', labW: w ? '0px' : '120px', labM: w ? '0px' : '8px', labO: w ? '0' : '1', walkStr: w ? 'true' : 'false',
           walkLabel: w ? 'Prototype only · Stop walking' : 'Prototype only · Start walking',
           toggleWalk: function () { self.setState({ arWalking: !w }); } };
       })(),
@@ -7946,10 +7982,10 @@ class Component extends DCLogic {
       buddy: { show: !isLast }, buddyUsed: buddyUsed, cam: cam, arWalk: arWalk, arr: arr, n: n,
       startBuddy: function () {
         self.arScroll = self.scrollEl ? self.scrollEl.scrollTop : 0;
-        if (S.cameraAllowed) self.setState({ screen: 'ar', buddyUsed: true });
+        if (S.cameraAllowed && S.buddyGuideSeen) self.setState({ screen: 'ar', buddyUsed: true });
         else self.setState({ cameraAsk: true });
       },
-      allowCamera: function () { self.setState({ screen: 'ar', cameraAsk: false, cameraAllowed: true, buddyUsed: true, loc: true }); },
+      allowCamera: function () { self.setState({ screen: 'ar', cameraAsk: false, cameraAllowed: true, buddyUsed: true, buddyGuideSeen: true, loc: true }); },
       notNow: function () { self.setState({ cameraAsk: false }); },
       mapView: function () {
         self.setState({ screen: 'stop' }, function () { if (self.scrollEl) self.scrollEl.scrollTop = self.arScroll || 0; });
