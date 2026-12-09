@@ -23,7 +23,9 @@ if (!params.has('s') && params.get('stroll') && matchMedia('(max-width: 760px)')
   history.replaceState(null, '', location.pathname + '?s=' + encodeURIComponent(params.get('stroll')));
   params.set('s', params.get('stroll'));
 }
-const small = matchMedia('(max-width: 760px)').matches;
+// V4 (10 Dec): a narrow window on a computer (a side panel, a small browser window) keeps the drawn phone, scaled to fit;
+// only a real phone-sized touch screen goes full screen.
+const small = matchMedia('(max-width: 760px)').matches && (matchMedia('(pointer: coarse)').matches || window.innerWidth <= 520);
 const phoneView = forced === 'phone' || (forced !== 'computer' && (small || deepLink()));
 const fullScreenPhone = phoneView && small;
 // Running as the installed app (Android: installed from Chrome; iPhone: added to the home screen). ?app=1 fakes it for testing.
