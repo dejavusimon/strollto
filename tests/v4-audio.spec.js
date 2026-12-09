@@ -1,5 +1,5 @@
 // V4 audio guide (placeholder voice): Listen on a Bloor West stop, the buddy in the corner while it talks, Pause and Stop.
-// The phone's speech is replaced by a fake that "speaks" each chunk in 150 ms, so the test needs no real voice.
+// The phone's speech is replaced by a fake that "speaks" each chunk in 3 s, so the test needs no real voice.
 import { test, expect } from '@playwright/test';
 const phone = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
 const FAKE = () => {
@@ -9,7 +9,7 @@ const FAKE = () => {
   let timer = null;
   const fake = {
     getVoices: () => [{ name: 'Samantha', lang: 'en-US' }],
-    speak(u) { said.push(u.text); timer = setTimeout(() => u.onend && u.onend(), 150); },
+    speak(u) { said.push(u.text); timer = setTimeout(() => u.onend && u.onend(), 3000); },
     cancel() { clearTimeout(timer); }
   };
   Object.defineProperty(window, 'speechSynthesis', { value: fake, configurable: true });
@@ -26,8 +26,12 @@ test('Bloor West stop: Listen reads the story, the buddy talks in the corner, Pa
   await expect(page.getByRole('group', { name: /Your buddy is reading Stop 1/ })).toBeVisible();
   // automated tests run with the buddy off, so the corner shows the controls without the buddy's face
   await expect(page.locator('.say-bob')).toHaveCount(0);
-  await page.getByRole('button', { name: /^Pause the story of/ }).first().click();
+  await page.getByRole('button', { name: /^Pause the story of Stop 1/ }).click();
   await expect(page.getByRole('group', { name: /Story paused, Stop 1/ })).toBeVisible();
+  await page.getByRole('button', { name: /^Resume the story of Stop 1/ }).click();
+  // walking on to the next stop keeps the story going, with the buddy still in the corner
+  await page.getByRole('button', { name: /Walk to Stop 2/ }).first().click(); await page.waitForTimeout(600);
+  await expect(page.getByRole('group', { name: /Your buddy is reading Stop 1/ })).toBeVisible();
   await page.getByRole('button', { name: 'Stop the story' }).click();
   await expect(page.getByRole('group', { name: /Stop 1/ })).toHaveCount(0);
   await ctx.close();
