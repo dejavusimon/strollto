@@ -544,9 +544,9 @@
     var faded = function (r) { return (props.reachIds && props.reachIds.indexOf(r.id) < 0) || (sel && r.id !== sel); };
     // V4: the stop counts (and the not-step-free slash, and the Guided walk tag) only once zoomed in past props.numMpp;
     // further out the pins are plain dots: solid blue for a guided walk, hollow blue for the rest
-    var nums = props.numMpp == null || view.mpp < props.numMpp;
+    var nums = false; // V4 (10 Dec, Simon): no stop counts on the pins at any zoom; the street-level stops still show their numbers
     var drawPin = function (r, q) {
-      var big = !!r.pilot, rr = nums ? 13 : 6; // V4: one size for both kinds; the fill tells them apart
+      var big = !!r.pilot, rr = 4.2; // V4: one small size for both kinds; solid vs hollow tells them apart
       var g = [h('circle', { key: 'h', className: 'st-cmap-hit', cx: q[0], cy: q[1], r: 22 }),
         h('circle', { key: 'c', className: cx('st-cmap-pin', big && 'is-pilot', r.id === sel && 'is-sel', !nums && 'is-dot'), cx: q[0], cy: q[1], r: rr })];
       if (nums) g.push(h('text', { key: 't', className: cx('st-cmap-pinnum', big && 'is-pilot'), x: q[0], y: q[1] + 0.5 }, String(r.count)));
