@@ -262,4 +262,5 @@ body { margin: 0; font-family: var(--font-sans); background: var(--canvas); colo
 html[data-heading="1"] .st-me-beam { display: inline; }
 /* V4: landmark drawings on the map */
 .st-cmap-lm { pointer-events: none; }
+.st-cmap-lmcard { fill: #fff; fill-opacity: 0.96; stroke: rgba(39,68,144,0.18); stroke-width: 1; }
 .st-cmap-lmlabel { font: 600 11px var(--font-sans); fill: #274490; text-anchor: middle; dominant-baseline: hanging; paint-order: stroke; stroke: var(--map-land, #fff); stroke-width: 3px; stroke-linejoin: round; }

@@ -516,16 +516,19 @@
         kids.push(h('text', { key: 'sn' + i, className: cx('st-cmap-strlabel', st.major && 'is-major'), x: mx, y: my, transform: 'rotate(' + ang.toFixed(1) + ' ' + mx.toFixed(1) + ' ' + my.toFixed(1) + ')' }, st.name));
       });
     }
-    // V4 landmarks: line drawings standing on their real spot (the drawing's base sits on the point). Under the strolls, never tappable.
+    // V4 landmarks: line drawings standing on their real spot (the drawing's base sits on the point), each on a white card,
+    // drawn above the stroll pins and the TTC lines (pushed after them, below), never tappable.
     // Far out they shrink and the less central ones give way, so downtown doesn't pile up; names appear once zoomed in.
+    var lmKids = [];
     if (L.marks && props.landmarks && props.landmarks.length) {
       var lmS = view.mpp > 60 ? 30 : view.mpp > 20 ? 38 : 48, lmPut = [], lmName = view.mpp <= 22;
       props.landmarks.forEach(function (m) {
         var q = P(m.lat, m.lon); if (!inView(q, lmS)) return;
         if (lmPut.some(function (o) { return Math.abs(o[0] - q[0]) < lmS * 0.85 && Math.abs(o[1] - q[1]) < lmS * 0.85; })) return;
         lmPut.push(q);
-        kids.push(h('g', { key: 'lm' + m.id, className: 'st-cmap-lm', role: 'img', 'aria-label': 'Landmark: ' + m.name },
+        lmKids.push(h('g', { key: 'lm' + m.id, className: 'st-cmap-lm', role: 'img', 'aria-label': 'Landmark: ' + m.name },
           h('title', null, m.name),
+          h('rect', { className: 'st-cmap-lmcard', x: q[0] - lmS / 2 - 3, y: q[1] - lmS - 3, width: lmS + 6, height: lmS + 6, rx: 6 }),
           h('image', { href: m.src, x: q[0] - lmS / 2, y: q[1] - lmS, width: lmS, height: lmS, preserveAspectRatio: 'xMidYMax meet' }),
           lmName ? h('text', { className: 'st-cmap-lmlabel', x: q[0], y: q[1] + 8 }, m.name) : null));
       });
@@ -615,6 +618,7 @@
         kids.push(drawPin(chosen, P(chosen.lat, chosen.lon)));
       }
     }
+    lmKids.forEach(function (k) { kids.push(k); }); // landmarks above pins, clusters and transit lines; only "you" sits above them
     if (props.me) {
       var mq = P(props.me.lat, props.me.lon);
       kids.push(stBeam(mq[0], mq[1]));
