@@ -2774,7 +2774,10 @@ function buddyOf(id) { for (var i = 0; i < BUDDIES.length; i++) if (BUDDIES[i].i
 var SAY = { key: '', chunks: [], k: 0, playing: false, unlocked: false, onChange: null, clip: null };
 // V4 (10 Dec): the team's recorded stories, stop by stop ('<stroll>:<stop index>'). Where a clip exists it plays instead of the phone voice:
 // same Listen button, same story corner. Work-in-progress scripts; files live in public/audio/.
-var SAY_CLIPS = { 'bloorwest:4': { src: 'audio/bloorwest-05-fire-station-424.mp3', note: 'Team recording (draft script)' } };
+var SAY_CLIPS = {
+  'bloorwest:4': { src: 'audio/bloorwest-05-fire-station-424.mp3', note: 'Team recording (draft script)' },
+  'bloorwest:8': { src: 'audio/bloorwest-09-runnymede-theatre.mp3', note: 'Team recording' }
+};
 function sayClipOf(key) { return SAY_CLIPS[key] || null; }
 // V4 (10 Dec, Simon's pick of the three video mock-ups): the team's short clips, stop by stop ('<stroll>:<stop index>'). Option 1: the clip is the
 // first tile of the stop's photo strip and plays in the hero slot, muted, tap for sound. Option 3: the buddy view's walking backdrop is the next stop's
@@ -4051,13 +4054,12 @@ function v2CollageRects(n) {
   if (n === 5) return [[0, 0, .5, .5], [.5, 0, .5, .5], [0, .5, 1 / 3, .5], [1 / 3, .5, 1 / 3, .5], [2 / 3, .5, 1 / 3, .5]];
   return [[0, 0, 1 / 3, .5], [1 / 3, 0, 1 / 3, .5], [2 / 3, 0, 1 / 3, .5], [0, .5, 1 / 3, .5], [1 / 3, .5, 1 / 3, .5], [2 / 3, .5, 1 / 3, .5]];
 }
-function v2DrawBuddy(g, x, y, w) {
-  var h = w * 24 / 18, r = w / 2;
-  g.save(); g.fillStyle = '#F2B21B'; g.strokeStyle = '#3A2A00'; g.lineWidth = Math.max(2, w * 0.06);
-  g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, h, r); else g.rect(x, y, w, h); g.fill(); g.stroke();
-  g.fillStyle = '#3A2A00'; g.beginPath(); g.arc(x + w * 0.36, y + h * 0.36, w * 0.08, 0, 7); g.fill(); g.beginPath(); g.arc(x + w * 0.64, y + h * 0.36, w * 0.08, 0, 7); g.fill();
-  g.lineWidth = Math.max(2, w * 0.05); g.beginPath(); g.arc(x + w / 2, y + h * 0.5, w * 0.16, 0.2, Math.PI - 0.2); g.stroke();
-  g.restore();
+// V4 (10 Dec): the chosen walk buddy's own art, on screen and in the saved photo; the old yellow placeholder is gone. No buddy chosen: nothing is drawn.
+var CAM_BUD_IMG = {};
+function camBuddyOf(self) { var ex = (self.state && self.state.ex) || {}; return ex.buddyPicked ? buddyOf(ex.buddy) : null; }
+function v2DrawBuddy(g, x, y, w, bud) {
+  var im = bud && CAM_BUD_IMG[bud.id];
+  if (im && im.complete && im.naturalWidth) { var hh = w * im.naturalHeight / im.naturalWidth; g.drawImage(im, x, y + (w * 24 / 18) - hh, w, hh); }
 }
 // The in-app camera: a full-screen view over the phone app. Buddy in the shot is on by default and can be turned off.
 // Without a camera (or permission) it falls back to the phone's own picture picker; without either it just closes.
@@ -4068,12 +4070,18 @@ function v2CamOpen(self, sid, i, stopName, done) {
   ov.style.cssText = 'position:fixed;left:' + rb.left + 'px;top:' + rb.top + 'px;width:' + rb.width + 'px;height:' + rb.height + 'px;';
   var buddyOn = true, stream = null;
   ov.innerHTML = '<div class="v2cam-top"><button type="button" class="v2cam-x" aria-label="Close the camera">✕</button><p class="v2cam-t"></p></div>' +
-    '<div class="v2cam-view"><video playsinline muted autoplay></video><p class="v2cam-msg" role="status">Starting the camera…</p><span class="v2cam-buddy" aria-hidden="true"><svg viewBox="0 0 18 24" width="54" height="72"><rect x="2" y="2" width="14" height="20" rx="7" fill="#F2B21B" stroke="#3A2A00" stroke-width="1.2"></rect><circle cx="7" cy="9" r="1.3" fill="#3A2A00"></circle><circle cx="11" cy="9" r="1.3" fill="#3A2A00"></circle><path d="M6.5 13.2q2.5 2.2 5 0" fill="none" stroke="#3A2A00" stroke-width="1.1" stroke-linecap="round"></path></svg></span></div>' +
+    '<div class="v2cam-view"><video playsinline muted autoplay></video><p class="v2cam-msg" role="status">Starting the camera…</p><span class="v2cam-buddy" aria-hidden="true"></span></div>' +
     '<div class="v2cam-bar"><button type="button" role="switch" aria-checked="true" class="v2cam-sw"><span class="v2flt-knob" aria-hidden="true"><span></span></span>Buddy in the photo</button><button type="button" class="v2cam-shot" aria-label="Take the photo"><span></span></button><p class="v2cam-note">Photos stay on this phone. No account needed.</p></div>' +
     '<input type="file" accept="image/*" capture="environment" hidden>';
   ov.querySelector('.v2cam-t').textContent = 'Stop ' + (i + 1) + ' · ' + stopName;
   document.body.appendChild(ov);
   var vid = ov.querySelector('video'), msg = ov.querySelector('.v2cam-msg'), bud = ov.querySelector('.v2cam-buddy'), sw = ov.querySelector('.v2cam-sw'), fileIn = ov.querySelector('input');
+  var camBud = camBuddyOf(self);
+  if (camBud) {
+    var bi = CAM_BUD_IMG[camBud.id] || (CAM_BUD_IMG[camBud.id] = new Image()); if (!bi.src) bi.src = camBud.body;
+    bud.innerHTML = '<img src="' + camBud.body + '" alt="" draggable="false" style="display:block;width:96px;height:auto">';
+    sw.lastChild.nodeValue = camBud.name + ' in the photo';
+  } else { buddyOn = false; bud.style.display = 'none'; sw.style.display = 'none'; }
   var close = function () { if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); ov.remove(); document.removeEventListener('keydown', onKey); };
   var onKey = function (e) { if (e.key === 'Escape') close(); };
   document.addEventListener('keydown', onKey);
@@ -4086,7 +4094,7 @@ function v2CamOpen(self, sid, i, stopName, done) {
       var W = 900, H = 675, c = document.createElement('canvas'); c.width = W; c.height = H; var g = c.getContext('2d');
       var k = Math.max(W / img.naturalWidth, H / img.naturalHeight), iw = img.naturalWidth * k, ih = img.naturalHeight * k;
       g.drawImage(img, (W - iw) / 2, (H - ih) / 2, iw, ih);
-      if (buddyOn) v2DrawBuddy(g, W - 150, H - 190, 110);
+      if (buddyOn) v2DrawBuddy(g, W - 200, H - 250, 160, camBud);
       var out = c.toDataURL('image/jpeg', 0.72), saved = v2PhAdd(sid, i, out);
       close(); if (done) done(saved);
     };
