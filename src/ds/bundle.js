@@ -19,6 +19,7 @@
     pin: ['M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z', 'M12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z'],
     check: ['M5 12.5l4.5 4.5L19 7.5'],
     // V4 (10 Dec): a moose track, for the Buddy pill before a buddy is chosen
+    paw: ["M17.20 15.60A5.2 4.4 0 1 0 6.80 15.60A5.2 4.4 0 1 0 17.20 15.60z", "M7.27 9.48A2.1 2.8 -20 1 0 3.33 10.92A2.1 2.8 -20 1 0 7.27 9.48z", "M11.48 5.91A2.1 2.9 -8 1 0 7.32 6.49A2.1 2.9 -8 1 0 11.48 5.91z", "M16.68 6.49A2.1 2.9 8 1 0 12.52 5.91A2.1 2.9 8 1 0 16.68 6.49z", "M20.67 10.92A2.1 2.8 20 1 0 16.73 9.48A2.1 2.8 20 1 0 20.67 10.92z"],
     hoof: ["M8.44 2.4C8.94 2.31 10.72 4.33 11.71 7.1C12.86 10.15 13.11 13.86 12.02 15.78C11.33 17.02 9.85 17.28 8.77 16.35C6.98 14.84 5.78 11.5 5.9 8.12C5.99 5.16 7.85 2.5 8.44 2.4z", "M15.56 2.4C15.06 2.31 13.28 4.33 12.29 7.1C11.14 10.15 10.89 13.86 11.98 15.78C12.67 17.02 14.15 17.28 15.23 16.35C17.02 14.84 18.22 11.5 18.1 8.12C18.01 5.16 16.15 2.5 15.56 2.4z", "M6.81 18.9C7.42 19.95 7.37 21.12 6.7 21.51C6.03 21.89 5.0 21.35 4.39 20.3C3.78 19.25 3.83 18.08 4.5 17.69C5.17 17.31 6.2 17.85 6.81 18.9z", "M19.61 20.3C19.0 21.35 17.97 21.89 17.3 21.51C16.63 21.12 16.58 19.95 17.19 18.9C17.8 17.85 18.83 17.31 19.5 17.69C20.17 18.08 20.22 19.25 19.61 20.3z"],
     close: ['M6 6l12 12', 'M18 6L6 18'],
     back: ['M15 5l-7 7 7 7'],
@@ -73,7 +74,7 @@
     people: ['M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z', 'M2.5 20a6.5 6.5 0 0 1 13 0', 'M16 4.6a3.5 3.5 0 0 1 0 6.8', 'M18 14.2a6.5 6.5 0 0 1 3.5 5.8'],
     reset: ['M4.5 13a7.5 7.5 0 1 0 2.2-6.3', 'M4 4v4.5h4.5']
   };
-  var FILLED = { hoof: 1, play: 1, 'heart-filled': 1, 'star-filled': 1, 'bookmark-filled': 1 };
+  var FILLED = { paw: 1, hoof: 1, play: 1, 'heart-filled': 1, 'star-filled': 1, 'bookmark-filled': 1 };
   function Icon(props) {
     // An unknown name draws nothing (and warns) instead of a pin, so a stale bundle never shows a wrong icon.
     var d = PATHS[props.name] || [];
@@ -81,7 +82,7 @@
     var fill = !!FILLED[props.name];
     return h('svg', {
       className: cx('st-icon', props.className), viewBox: '0 0 24 24', width: props.size || 20, height: props.size || 20,
-      fill: fill ? 'currentColor' : 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round',
+      fill: fill ? 'currentColor' : 'none', stroke: props.name === 'paw' ? 'none' : 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round',
       'aria-hidden': props.label ? undefined : 'true', role: props.label ? 'img' : undefined, 'aria-label': props.label
     }, d.map(function (p, i) { return h('path', { key: i, d: p }); }));
   }

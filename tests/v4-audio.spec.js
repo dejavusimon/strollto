@@ -39,10 +39,13 @@ test('Bloor West stop: Listen reads the story, the buddy talks in the corner, Pa
   await expect(page.getByRole('group', { name: /Stop 1/ })).toHaveCount(0);
   await ctx.close();
 });
-test('Other strolls have no Listen button yet', async ({ browser }) => {
+test('The Danforth has Listen too; other strolls have no Listen button yet', async ({ browser }) => {
   const ctx = await browser.newContext(phone);
   const page = await ctx.newPage(); await page.addInitScript(FAKE);
   await page.goto('./?s=danforth&from=switch'); await page.waitForTimeout(1000);
+  await page.getByRole('button', { name: /Start stroll/ }).first().click(); await page.waitForTimeout(600);
+  await expect(page.getByRole('button', { name: /^Listen to the story of/ })).toBeVisible();
+  await page.goto('./?s=guildwood&from=switch'); await page.waitForTimeout(1000);
   await page.getByRole('button', { name: /Start stroll/ }).first().click(); await page.waitForTimeout(600);
   await expect(page.getByRole('button', { name: /^Listen to the story of/ })).toHaveCount(0);
   await ctx.close();
