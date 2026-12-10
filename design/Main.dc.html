@@ -1406,7 +1406,7 @@
 </div>
 <sc-if value="{{say.locOn}}" hint-placeholder-val="{{false}}"><div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;"><span id="say-auto-l" style="font-size: 14px; line-height: 1.43; color: var(--ink);">Read each story when I arrive</span><button type="button" role="switch" class="st-focus" aria-checked="{{say.auto}}" aria-labelledby="say-auto-l" onClick="{{say.toggleAuto}}" style="flex: none; min-width: 64px; min-height: 44px; padding: 0 14px; border: 1px solid var(--primary); border-radius: 9999px; background: var(--surface-card); color: var(--primary); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;">{{say.autoText}}</button></div></sc-if>
 <sc-if value="{{say.canSim}}" hint-placeholder-val="{{false}}"><button type="button" class="st-focus" onClick="{{say.sim}}" style="align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border: 2px dashed var(--ink); border-radius: 8px; background: var(--surface-card); color: var(--ink); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;">Prototype only · Pretend I’m at this stop</button></sc-if>
-<p style="margin: 0; font-size: 12px; line-height: 1.33; color: var(--muted);">Placeholder voice: your phone’s own text-to-speech reads the City’s story. A recorded voice is coming.</p>
+<p style="margin: 0; font-size: 12px; line-height: 1.33; color: var(--muted);">{{say.voiceNote}}</p>
 </div></sc-if>
 <a class="st-btn st-btn-tertiary st-btn-sm" href="{{mapsUrl}}" target="_blank" rel="noopener" style="align-self: flex-start; margin: 0; padding-left: 0; padding-right: 0; min-height: 44px;"><span>Open in Maps</span><x-import component-from-global-scope="StrollTO.Icon" name="external" size="{{n16}}"></x-import></a>
 </section>
@@ -2762,7 +2762,12 @@ var BUDDIES = [
   { id: 'beaver', name: 'Beaver', tag: 'the explainer', desc: 'Dates, details and the odd fun fact. Will read you the whole plaque.', body: '/_blob/ec359cab2d9aef937e8c7dbb024ad1dd', heads: ['/_blob/31cb9036b80bfd09c59ac501cb38311b'], rate: 0.98, pitch: 1.0, headW: 1.96 }
 ];
 function buddyOf(id) { for (var i = 0; i < BUDDIES.length; i++) if (BUDDIES[i].id === id) return BUDDIES[i]; return id === 'none' ? null : BUDDIES[0]; }
-var SAY = { key: '', chunks: [], k: 0, playing: false, unlocked: false, onChange: null };
+var SAY = { key: '', chunks: [], k: 0, playing: false, unlocked: false, onChange: null, clip: null };
+// V4 (10 Dec): the team's recorded stories, stop by stop ('<stroll>:<stop index>'). Where a clip exists it plays instead of the phone voice:
+// same Listen button, same story corner. Work-in-progress scripts; files live in public/audio/.
+var SAY_CLIPS = { 'bloorwest:4': { src: 'audio/bloorwest-05-fire-station-424.mp3', note: 'Team recording (draft script)' } };
+function sayClipOf(key) { return SAY_CLIPS[key] || null; }
+function sayClipStop() { var a = SAY.clip; if (a) { try { a.pause(); a.onended = a.onerror = a.ontimeupdate = null; } catch (e) {} } SAY.clip = null; }
 function sayCan() { try { return typeof window !== 'undefined' && !!window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function'; } catch (e) { return false; } }
 function sayVoice() {
   var vs = []; try { vs = window.speechSynthesis.getVoices() || []; } catch (e) {}
@@ -2790,14 +2795,28 @@ function sayNext() {
   sayNotify();
 }
 function sayPlay(key, text, onChange) {
-  if (!sayCan()) return;
+  var clip = sayClipOf(key);
+  if (!clip && !sayCan()) return;
   SAY.onChange = onChange || SAY.onChange; SAY.unlocked = true;
+  if (clip) { // a recorded story: an <audio> element instead of the phone voice; Pause keeps its place, Stop lets it go
+    if (SAY.key !== key || !SAY.clip) {
+      try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {}
+      sayClipStop(); SAY.key = key; SAY.chunks = []; SAY.k = 0; SAY.done = '';
+      var a = new window.Audio((typeof BASE_URL === 'string' ? BASE_URL : '') + clip.src); a.preload = 'auto'; SAY.clip = a;
+      a.onended = function () { if (SAY.clip !== a) return; SAY.playing = false; SAY.done = key; sayClipStop(); sayNotify(); };
+      a.onerror = function () { if (SAY.clip !== a) return; SAY.playing = false; sayClipStop(); sayNotify(); };
+    }
+    SAY.playing = true; SAY.held = false;
+    try { var pr = SAY.clip.play(); if (pr && pr.catch) pr.catch(function () { SAY.playing = false; sayNotify(); }); } catch (e) { SAY.playing = false; }
+    sayNotify(); return;
+  }
+  if (SAY.clip) sayClipStop();
   if (SAY.key !== key) { try { window.speechSynthesis.cancel(); } catch (e) {} SAY.key = key; SAY.chunks = sayChunks(text); SAY.k = 0; SAY.done = ''; }
   else if (SAY.k >= SAY.chunks.length) SAY.k = 0;
   SAY.playing = true; SAY.held = false; sayNext();
 }
-function sayPause() { if (!SAY.playing) return; SAY.playing = false; SAY.held = true; try { window.speechSynthesis.cancel(); } catch (e) {} sayNotify(); }
-function sayStop() { if (!SAY.key) return; SAY.playing = false; SAY.held = false; SAY.key = ''; SAY.chunks = []; SAY.k = 0; try { window.speechSynthesis.cancel(); } catch (e) {} sayNotify(); }
+function sayPause() { if (!SAY.playing) return; SAY.playing = false; SAY.held = true; if (SAY.clip) { try { SAY.clip.pause(); } catch (e) {} } else { try { window.speechSynthesis.cancel(); } catch (e) {} } sayNotify(); }
+function sayStop() { if (!SAY.key) return; SAY.playing = false; SAY.held = false; SAY.key = ''; SAY.chunks = []; SAY.k = 0; sayClipStop(); try { window.speechSynthesis.cancel(); } catch (e) {} sayNotify(); }
 var MAP_LANDMARKS = [
   { id: 'cn-tower', name: 'CN Tower', lat: 43.6426, lon: -79.3871, src: '/_blob/2c9ef97e7e5332d538d6578077a751f2' },
   { id: 'city-hall', name: 'City Hall and Nathan Phillips Square', lat: 43.6534, lon: -79.3841, src: '/_blob/6e5d3b9e932adfdd1119869463de9dfd' },
@@ -5610,7 +5629,7 @@ class Component extends DCLogic {
     var myStopPh = v2PhGet(s.id), myHere = myStopPh.filter(function (q) { return q.i === idx; }).length;
     // V4 audio guide (placeholder voice): see SAY_STROLLS. Location only offers the story on arrival; it never starts unasked
     // unless "Read each story when I arrive" is on (and the phone has been tapped once, which unlocks its speech).
-    var sayKey = s.id + ':' + idx, sayHere = !!SAY_STROLLS[s.id] && sayCan() && (screen === 'stop' || screen === 'ar' || screen === 'arrive');
+    var sayKey = s.id + ':' + idx, sayClip = sayClipOf(sayKey), sayHere = !!SAY_STROLLS[s.id] && (sayCan() || !!sayClip) && (screen === 'stop' || screen === 'ar' || screen === 'arrive');
     // the story keeps going while you walk on to the next stop; it stops when you leave the stroll or start another story
     if (SAY.key && (!sayHere || SAY.key.split(':')[0] !== s.id) && !self._sayLeaving) { self._sayLeaving = true; setTimeout(function () { self._sayLeaving = false; sayStop(); }, 0); }
     var sayText = 'Stop ' + n + ' of ' + M + '. ' + st.name + '. ' + (st.story || '') + (st.lookFor ? ' Look for ' + st.lookFor : '');
@@ -5669,7 +5688,8 @@ class Component extends DCLogic {
       has: sayHere, playing: sayOn, active: sayAny, activeBig: sayAny && !!S.bigMap, inactiveBig: !(sayAny && !!S.bigMap), activeSmall: sayAny && !S.bigMap, inactiveSmall: !(sayAny && !S.bigMap), pos: S.bigMap ? 'top: 184px;' : 'bottom: 76px;', cIcon: sayAnyOn ? 'pause' : 'play', cAria: (sayAnyOn ? 'Pause the story of Stop ' : 'Resume the story of Stop ') + sayAnyN, cToggle: sayAnyGo, pressed: sayOn ? 'true' : 'false',
       icon: sayOn ? 'pause' : 'play', label: sayOn ? 'Pause' : sayHeld ? 'Resume' : 'Listen',
       aria: (sayOn ? 'Pause the story of ' : sayHeld ? 'Resume the story of ' : 'Listen to the story of ') + st.name,
-      status: sayOn ? (BUD ? BUD.name : 'Your buddy') + ' is reading this stop’s story' : sayHeld ? 'Paused' : SAY.done === sayKey ? 'Finished. Tap Listen to hear it again.' : 'Hear the story of this stop, read aloud',
+      status: sayOn ? (sayClip ? 'Playing the team’s recording of this stop’s story' : (BUD ? BUD.name : 'Your buddy') + ' is reading this stop’s story') : sayHeld ? 'Paused' : SAY.done === sayKey ? 'Finished. Tap Listen to hear it again.' : (sayClip ? 'Hear the story of this stop, recorded by the team' : 'Hear the story of this stop, read aloud'),
+      voiceNote: sayClip ? sayClip.note + ': a teammate’s voice plays instead of the phone’s. Script still in progress.' : 'Placeholder voice: your phone’s own text-to-speech reads the City’s story. A recorded voice is coming.',
       toggle: sayGo,
       stop: function () { sayStop(); self.setState({ sayTick: Date.now() }); },
       buddy: sayBuddy, noBuddy: !sayBuddy, bob: sayAnyOn ? 'say-bob' : '', mouth: sayAnyOn ? 'say-mouth' : '', mouthO: sayAnyOn ? '1' : '0',
@@ -5680,7 +5700,7 @@ class Component extends DCLogic {
       arLabel: sayAnyOn ? 'Pause' : sayAny ? 'Resume' : 'Listen', arIcon: sayAnyOn ? 'pause' : 'play',
       arAria: sayAnyOn ? 'Pause the story of Stop ' + sayAnyN : sayAny ? 'Resume the story of Stop ' + sayAnyN : 'Listen to the story of ' + st.name + ', read by your buddy',
       arGo: function () { if (sayAny) sayAnyGo(); else sayGo(); },
-      cornerLabel: (sayAnyOn ? (BUD ? BUD.name : 'Your buddy') + ' is reading Stop ' : 'Story paused, Stop ') + sayAnyN,
+      cornerLabel: (sayAnyOn ? (sayClipOf(SAY.key) ? 'Team recording playing, Stop ' : (BUD ? BUD.name : 'Your buddy') + ' is reading Stop ') : 'Story paused, Stop ') + sayAnyN,
       near: sayHere && S.sayNear === sayKey && !sayOn, nearText: 'You’re at ' + st.name + '. Want me to read you its story?',
       notNow: function () { self.setState({ sayNear: null }); },
       canSim: sayHere && sayLoc && !sayOn,
