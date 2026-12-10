@@ -1333,7 +1333,8 @@
 <div class="stop-root" style="position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column;">
 <sc-if value="{{st.viewer.on}}" hint-placeholder-val="{{false}}">
 <div ref="{{st.viewer.setEl}}" class="v2vw v2fade v2noselect" role="dialog" aria-modal="true" aria-label="Photos of this stop, {{st.viewer.count}}" tabindex="-1" onContextMenu="{{st.viewer.noMenu}}">
-<img class="v2vw-img" src="{{st.viewer.src}}" alt="{{st.viewer.alt}}" draggable="false">
+<sc-if value="{{st.viewer.hasSrc}}" hint-placeholder-val="{{true}}"><img class="v2vw-img" src="{{st.viewer.src}}" alt="{{st.viewer.alt}}" draggable="false"></sc-if>
+<sc-if value="{{st.viewer.isVideo}}" hint-placeholder-val="{{false}}"><div class="v2vw-img v2vw-draw" style="width: 100%; height: 100%; background: #05070b;"><x-import component-from-global-scope="StrollTO.PhotoPlate" scene="park" video="{{st.viewer.videoSrc}}" poster="{{st.viewer.poster}}" fit="contain" sound="{{yes}}" controls="{{yes}}" alt="{{st.viewer.alt}}" class-name="st-photo-fill st-photo-flush"></x-import></div></sc-if>
 <div class="v2vw-top"><span class="v2vw-count" aria-live="polite">{{st.viewer.count}}</span><button type="button" class="st-focus v2vw-x" aria-label="Close photos" onClick="{{st.viewer.close}}"><x-import component-from-global-scope="StrollTO.Icon" name="close"></x-import></button></div>
 <sc-if value="{{st.viewer.hasPrev}}" hint-placeholder-val="{{false}}"><button type="button" class="st-focus v2vw-nav" style="left: 8px;" aria-label="Previous photo" onClick="{{st.viewer.prev}}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg></button></sc-if>
 <sc-if value="{{st.viewer.hasNext}}" hint-placeholder-val="{{true}}"><button type="button" class="st-focus v2vw-nav" style="right: 8px;" aria-label="Next photo" onClick="{{st.viewer.next}}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg></button></sc-if>
@@ -4228,8 +4229,7 @@ function v2StopHeroBind(self, el) {
       var k = v2Clamp(i + (dx < 0 ? 1 : -1), 0, n - 1); if (k !== i) { v2Haptic(6); self.setState({ photoIdx: k, vidPlay: false }); } return;
     }
     if (Math.abs(dx) < 8 && Math.abs(dy) < 8 && dt < 500) { // a tap
-      if (e.target && e.target.closest && e.target.closest('button, a, video')) return;
-      if (el.querySelector('video')) return;
+      if (e.target && e.target.closest && e.target.closest('button, a')) return;
       var open = el.getAttribute('data-open'); if (open) self.setState({ v2View: open, v2ViewI: +(el.getAttribute('data-vi') || 0) });
     }
   };
@@ -5799,12 +5799,12 @@ class Component extends DCLogic {
       hasPhotoCap: !!photo || (!!s.geo && !st.photoSoon),
       // V4: swipe sideways on the photo for the next or previous one; tap a photo to see it full screen (pinch to zoom, like the stroll overview)
       setHero: function (el) { if (el) v2StopHeroBind(self, el); }, heroN: String(photos.length),
-      heroOpen: photo && !photo.video ? 'stop:' + s.id + ':' + idx : '', heroVi: String(Math.max(0, photos.filter(function (q) { return !q.video; }).indexOf(photo))),
+      heroOpen: photo ? 'stop:' + s.id + ':' + idx : '', heroVi: String(Math.max(0, pIdx)),
       viewer: (function () {
-        var key = 'stop:' + s.id + ':' + idx, stills = photos.filter(function (q) { return !q.video; });
+        var key = 'stop:' + s.id + ':' + idx, stills = photos;   // the clip is in the viewer too, with its own controls and sound
         if (S.v2View !== key || !stills.length) return { on: false };
         var vi = v2Clamp(S.v2ViewI || 0, 0, stills.length - 1), q = stills[vi], go = function (k) { self.setState({ v2ViewI: v2Clamp(k, 0, stills.length - 1) }); };
-        return { on: true, src: q.src, hasSrc: !!q.src, alt: q.alt || '', count: (vi + 1) + ' of ' + stills.length, where: 'Stop ' + (idx + 1) + ' · ' + st.name, cap: q.cap || '', hasCap: !!q.cap,
+        return { on: true, src: q.src, hasSrc: !!q.src && !q.video, isVideo: !!q.video, videoSrc: q.video ? q.file : '', poster: q.video ? q.poster : '', alt: q.alt || '', count: (vi + 1) + ' of ' + stills.length, where: 'Stop ' + (idx + 1) + ' · ' + st.name, cap: (q.video ? 'Video: ' : '') + (q.cap || ''), hasCap: !!q.cap,
           credit: q.credit ? (q.credit === 'credit to be confirmed' ? 'Photo credit to be confirmed' : 'Photo: ' + q.credit) : '', hasCredit: !!q.credit,
           hasPrev: vi > 0, hasNext: vi < stills.length - 1, prev: function () { go(vi - 1); }, next: function () { go(vi + 1); },
           close: function () { var back = photos.indexOf(stills[vi]); self.setState({ v2View: null, photoIdx: back < 0 ? pIdx : back }); },
@@ -5978,9 +5978,9 @@ class Component extends DCLogic {
     // V4 (10 Dec): the buddy view's stand-in camera shows a real photo of the street ahead where the team has one (the next stop's site photo)
     var arPhotoOf = function (t) { var ph = t && t.photos && t.photos.filter(function (q) { return q && q.src; })[0]; return ph ? ph.src : ''; };
     var arWalk = { scene: target.scene || s.scene, src: (st.toNext && st.toNext.photo) || arPhotoOf(next) || arPhotoOf(st) || s.walkPhoto || '', alt: 'Camera view of the path ahead (photo stand-in for the live camera)' };
-    // V4 video (option 3): the next stop's clip loops silently behind the buddy, standing in for the live camera. No player chrome.
-    var arVid = videoOf(s.id + ':' + (idx + 1)) || videoOf(s.id + ':' + idx);
-    if (arVid) { arWalk.video = arVid.file; arWalk.poster = arVid.poster; arWalk.loop = true; arWalk.still = v2Reduce(); arWalk.alt = 'Camera view of the path ahead (a short clip from the team stands in for the live camera)'; }
+    // V4 video (option 3): this stop's own clip loops silently behind the buddy, standing in for the live camera (the next stop's where this one has none). No player chrome.
+    var arVid = videoOf(s.id + ':' + idx) || videoOf(s.id + ':' + (idx + 1));
+    if (arVid) { arWalk.video = arVid.file; arWalk.poster = arVid.poster; arWalk.loop = true; arWalk.still = v2Reduce(); arWalk.alt = 'Camera view at the stop (a short clip from the team stands in for the live camera)'; }
     var arr = {
       n: idx + 2, name: target.name, scene: target.scene || s.scene, src: tPhoto ? tPhoto.src : '',
       alt: 'Camera view at the stop: ' + (target.lookFor || target.name) + ' (photo stand-in for the live camera)',

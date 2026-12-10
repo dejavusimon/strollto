@@ -38,9 +38,15 @@ test('Swipe sideways on the photo for the next and previous one; tap it for full
   await swipe(120, 300); expect(await idx(page)).toBe(1);
   await hero.tap(); await page.waitForTimeout(400);
   const dlg = page.getByRole('dialog', { name: /Photos of this stop/ }); await expect(dlg).toBeVisible();
-  await expect(dlg.locator('.v2vw-count')).toHaveText('1 of 5');
-  await page.getByRole('button', { name: 'Next photo' }).click(); await expect(dlg.locator('.v2vw-count')).toHaveText('2 of 5');
+  await expect(dlg.locator('.v2vw-count')).toHaveText('2 of 6');
+  await page.getByRole('button', { name: 'Next photo' }).click(); await expect(dlg.locator('.v2vw-count')).toHaveText('3 of 6');
   await page.getByRole('button', { name: 'Close photos' }).click(); await expect(dlg).toHaveCount(0);
-  expect(await idx(page)).toBe(2);   // the viewer hands its photo back to the strip (the clip is tile 1, so still 2 of 5 → tile 3)
+  expect(await idx(page)).toBe(2);   // the viewer hands its photo back to the strip
+  // the clip opens in the viewer too, with its own controls
+  await swipe(120, 300); await swipe(120, 300); expect(await idx(page)).toBe(0);
+  await hero.tap(); await page.waitForTimeout(400);
+  await expect(dlg).toBeVisible(); await expect(dlg.locator('.v2vw-count')).toHaveText('1 of 6');
+  expect(await dlg.locator('video').count()).toBe(1); expect(await dlg.locator('video').getAttribute('controls')).not.toBeNull();
+  await page.getByRole('button', { name: 'Close photos' }).click(); await expect(dlg).toHaveCount(0);
   await ctx.close();
 });

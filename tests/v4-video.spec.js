@@ -42,13 +42,13 @@ test('Reduced motion: the poster and a play button instead of autoplay', async (
   await ctx.close();
 });
 
-test('Behind the buddy the clip loops silently with no player chrome', async ({ browser }) => {
+test('Behind the buddy the stop’s own clip loops silently with no player chrome', async ({ browser }) => {
   const ctx = await browser.newContext(phone); const page = await ctx.newPage();
   await toStop5(page);
   await page.getByRole('button', { name: /^Pick a walk buddy/ }).first().click(); await page.waitForTimeout(400);
   await page.getByRole('button', { name: 'Walk with Moose', exact: true }).click(); await page.waitForTimeout(600);
   await page.getByRole('button', { name: /^Show me Moose/ }).click(); await page.waitForTimeout(1200);
-  const v = await vid(page); expect(v.src).toMatch(/\.mp4$/); expect(v.muted).toBe(true); expect(v.loop).toBe(true);
+  const v = await vid(page); expect(v.src).toMatch(/bloorwest-05-IMG_3565\.mp4$/); expect(v.muted).toBe(true); expect(v.loop).toBe(true);
   await expect(page.getByRole('button', { name: /Turn the clip’s sound/ })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Back to map' })).toBeVisible();
   await ctx.close();

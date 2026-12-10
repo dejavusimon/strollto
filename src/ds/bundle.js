@@ -168,11 +168,11 @@
       [h('rect', { key: 'g', className: 'st-photo-ground', x: 0, y: 98, width: 160, height: 22 })]);
     var fit = { width: '100%', height: '100%', objectFit: 'cover', display: 'block' };
     // a portrait clip in a landscape slot: shown whole, never stretched, with white bars either side
-    var vfit = props.fit === 'contain' ? Object.assign({}, fit, { objectFit: 'contain', background: 'var(--surface-card, #fff)' }) : fit;
+    var vfit = props.fit === 'contain' ? Object.assign({}, fit, { objectFit: 'contain', background: props.controls ? '#05070b' : 'var(--surface-card, #fff)' }) : fit;
     // V4: a short clip in place of the photo. Muted and playing inline by default; `sound` unmutes; `loop` for a backdrop; `still` shows the poster only (reduced motion)
     var inner = props.video
       ? h('video', { key: props.video, src: props.still ? undefined : props.video, poster: props.poster || undefined, autoPlay: !props.still, muted: !props.sound, loop: !!props.loop,
-          playsInline: true, controls: false, disablePictureInPicture: true, preload: props.still ? 'none' : 'auto', 'aria-label': props.alt || '', style: vfit,
+          playsInline: true, controls: !!props.controls, disablePictureInPicture: true, preload: props.still ? 'none' : 'auto', 'aria-label': props.alt || '', style: vfit,
           onEnded: props.onEnded, ref: function (el) { if (el) { el.muted = !props.sound; if (!props.still && el.paused) { var pr = el.play(); if (pr && pr.catch) pr.catch(function () {}); } } } },
           props.captions ? h('track', { kind: 'captions', src: props.captions, srcLang: 'en', label: 'English', default: true }) : null)
       : props.src
