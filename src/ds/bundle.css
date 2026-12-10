@@ -170,11 +170,12 @@ body { margin: 0; font-family: var(--font-sans); background: var(--canvas); colo
 .st-cmap-cluster { fill: var(--surface-card); stroke: var(--body); stroke-width: 2; }
 .st-cmap-clnum, .st-cmap-pinnum, .st-cmap-mininum, .st-cmap-stopnum { font-family: var(--font-sans); font-weight: 700; text-anchor: middle; dominant-baseline: central; }
 .st-cmap-clnum { font-size: 13px; fill: var(--ink); }
-.st-cmap-pin { fill: var(--surface-card); stroke: var(--primary); stroke-width: 2.5; }
-.st-cmap-pin.is-dot { stroke-width: 1.6; }
-.st-cmap-pin.is-pilot { fill: var(--primary); stroke: var(--surface-card); stroke-width: 3; }
-.st-cmap-pinnum { font-size: 11px; fill: var(--primary); }
-.st-cmap-pinnum.is-pilot { font-size: 13px; fill: var(--on-primary); }
+/* V4 (10 Dec): two solid dots, no border, both the same size. Guided walks in the brand blue; other strolls in the same blue at 40%,
+   so no new colour enters the scheme. */
+.st-cmap-pin { fill: var(--primary); fill-opacity: 0.4; stroke: none; }
+.st-cmap-pin.is-pilot { fill-opacity: 1; }
+.st-cmap-pinnum { font-size: 12px; fill: var(--ink); }
+.st-cmap-pinnum.is-pilot { fill: var(--on-primary); }
 .st-cmap-far { fill: var(--surface-card); stroke: var(--ink); stroke-width: 1.5; }
 .st-cmap-farmark { stroke: var(--ink); stroke-width: 1.75; stroke-linecap: round; }
 .st-cmap-tag { fill: var(--surface-card); stroke: var(--primary); stroke-width: 1.5; }
