@@ -1331,6 +1331,15 @@
 <!-- ============ 3 · STOP PAGE ============ -->
 <sc-if value="{{isStop}}" hint-placeholder-val="{{false}}">
 <div class="stop-root" style="position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column;">
+<sc-if value="{{st.viewer.on}}" hint-placeholder-val="{{false}}">
+<div ref="{{st.viewer.setEl}}" class="v2vw v2fade v2noselect" role="dialog" aria-modal="true" aria-label="Photos of this stop, {{st.viewer.count}}" tabindex="-1" onContextMenu="{{st.viewer.noMenu}}">
+<img class="v2vw-img" src="{{st.viewer.src}}" alt="{{st.viewer.alt}}" draggable="false">
+<div class="v2vw-top"><span class="v2vw-count" aria-live="polite">{{st.viewer.count}}</span><button type="button" class="st-focus v2vw-x" aria-label="Close photos" onClick="{{st.viewer.close}}"><x-import component-from-global-scope="StrollTO.Icon" name="close"></x-import></button></div>
+<sc-if value="{{st.viewer.hasPrev}}" hint-placeholder-val="{{false}}"><button type="button" class="st-focus v2vw-nav" style="left: 8px;" aria-label="Previous photo" onClick="{{st.viewer.prev}}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg></button></sc-if>
+<sc-if value="{{st.viewer.hasNext}}" hint-placeholder-val="{{true}}"><button type="button" class="st-focus v2vw-nav" style="right: 8px;" aria-label="Next photo" onClick="{{st.viewer.next}}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg></button></sc-if>
+<div class="v2vw-cap"><p style="margin: 0; font-size: 16px; line-height: 1.35; font-weight: 700;">{{st.viewer.where}}</p><sc-if value="{{st.viewer.hasCap}}" hint-placeholder-val="{{true}}"><p style="margin: 0; font-size: 14px; line-height: 1.4; color: rgba(255,255,255,0.85);">{{st.viewer.cap}}</p></sc-if><sc-if value="{{st.viewer.hasCredit}}" hint-placeholder-val="{{false}}"><p style="margin: 0; font-size: 12px; line-height: 1.35; color: rgba(255,255,255,0.7);">{{st.viewer.credit}}</p></sc-if></div>
+</div>
+</sc-if>
 <div ref="{{rpin.setStk}}" class="stop-stk" data-big="{{rpin.bigStr}}" style="position: absolute; left: 0; right: 0; top: 0; z-index: 4; display: flex; flex-direction: column; height: {{rpin.stkH}}; backface-visibility: hidden;">
 <div class="hdr-slide" style="position: relative; flex: none; overflow: hidden; max-height: {{stopUi.hdrH}};"><x-import component-from-global-scope="StrollTO.AppHeader" title="{{rpin.hdrTitle}}" subtitle="{{rpin.hdrSub}}" on-back="{{rpin.hdrBack}}" back-label="{{rpin.hdrBackLabel}}"></x-import></div>
 <sc-if value="{{offline}}" hint-placeholder-val="{{false}}">
@@ -1373,7 +1382,7 @@
 </div>
 </sc-if>
 <sc-if value="{{st.hasPhoto}}" hint-placeholder-val="{{true}}">
-<div style="position: relative;">
+<div ref="{{st.setHero}}" class="stop-hero" data-n="{{st.heroN}}" data-open="{{st.heroOpen}}" data-vi="{{st.heroVi}}" style="position: relative; touch-action: pan-y;">
 <x-import component-from-global-scope="StrollTO.PhotoPlate" scene="{{st.scene}}" src="{{st.photoSrc}}" alt="{{st.photoAlt}}" video="{{st.videoSrc}}" poster="{{st.videoPoster}}" fit="{{st.videoFit}}" sound="{{st.vidSound}}" still="{{st.vidStill}}" captions="{{st.vidCc}}" class-name="st-photo-16x9 st-photo-flush"></x-import>
 <sc-if value="{{st.vidOn}}" hint-placeholder-val="{{false}}">
 <sc-if value="{{st.vidStill}}" hint-placeholder-val="{{false}}">
@@ -4207,6 +4216,25 @@ function v2TopBind(self, top) {
   try { new ResizeObserver(set).observe(top); } catch (e) {}
   set();
 }
+// ---- V4: the stop's photo. Swipe sideways for the next or previous one; a tap opens the full-screen viewer (photos only; a tap on the clip leaves it alone)
+function v2StopHeroBind(self, el) {
+  if (el.__v2) return; el.__v2 = 1;
+  var st0 = null;
+  el.addEventListener('pointerdown', function (e) { if (e.button) return; st0 = { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId }; }, { passive: true });
+  var end = function (e) {
+    if (!st0 || e.pointerId !== st0.id) return; var dx = e.clientX - st0.x, dy = e.clientY - st0.y, dt = performance.now() - st0.t; st0 = null;
+    var n = +(el.getAttribute('data-n') || 1), i = +(self.state.photoIdx || 0);
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5 && dt < 800) { // a swipe
+      var k = v2Clamp(i + (dx < 0 ? 1 : -1), 0, n - 1); if (k !== i) { v2Haptic(6); self.setState({ photoIdx: k, vidPlay: false }); } return;
+    }
+    if (Math.abs(dx) < 8 && Math.abs(dy) < 8 && dt < 500) { // a tap
+      if (e.target && e.target.closest && e.target.closest('button, a, video')) return;
+      if (el.querySelector('video')) return;
+      var open = el.getAttribute('data-open'); if (open) self.setState({ v2View: open, v2ViewI: +(el.getAttribute('data-vi') || 0) });
+    }
+  };
+  el.addEventListener('pointerup', end); el.addEventListener('pointercancel', function () { st0 = null; });
+}
 // ---- Full-screen photos: swipe sideways (or arrow keys) to move, swipe down or Escape to close
 function v2ViewerBind(self, el, n) {
   var ui = self.v2ui; if (el.__v2) return; el.__v2 = 1;
@@ -5769,7 +5797,20 @@ class Component extends DCLogic {
         ? (photo.video ? 'Video: ' : '') + photo.cap + (photos.length > 1 ? ' (' + (pIdx + 1) + ' of ' + photos.length + ')' : '') + '. ' + (photo.credit === 'credit to be confirmed' ? 'Photo credit to be confirmed.' : (photo.video ? 'Video: ' : 'Photo: ') + (photo.credit || 'StrollTO team site visit') + '.')
         : (st.photoSoon ? '' : s.geo ? 'No photo of this stop yet. The drawing is a stand-in.' : ''),
       hasPhotoCap: !!photo || (!!s.geo && !st.photoSoon),
-      photoSoon: !!st.photoSoon, hasPhoto: !st.photoSoon, soonLabel: 'Photo coming soon. ' + (st.address || st.name),
+      // V4: swipe sideways on the photo for the next or previous one; tap a photo to see it full screen (pinch to zoom, like the stroll overview)
+      setHero: function (el) { if (el) v2StopHeroBind(self, el); }, heroN: String(photos.length),
+      heroOpen: photo && !photo.video ? 'stop:' + s.id + ':' + idx : '', heroVi: String(Math.max(0, photos.filter(function (q) { return !q.video; }).indexOf(photo))),
+      viewer: (function () {
+        var key = 'stop:' + s.id + ':' + idx, stills = photos.filter(function (q) { return !q.video; });
+        if (S.v2View !== key || !stills.length) return { on: false };
+        var vi = v2Clamp(S.v2ViewI || 0, 0, stills.length - 1), q = stills[vi], go = function (k) { self.setState({ v2ViewI: v2Clamp(k, 0, stills.length - 1) }); };
+        return { on: true, src: q.src, hasSrc: !!q.src, alt: q.alt || '', count: (vi + 1) + ' of ' + stills.length, where: 'Stop ' + (idx + 1) + ' · ' + st.name, cap: q.cap || '', hasCap: !!q.cap,
+          credit: q.credit ? (q.credit === 'credit to be confirmed' ? 'Photo credit to be confirmed' : 'Photo: ' + q.credit) : '', hasCredit: !!q.credit,
+          hasPrev: vi > 0, hasNext: vi < stills.length - 1, prev: function () { go(vi - 1); }, next: function () { go(vi + 1); },
+          close: function () { var back = photos.indexOf(stills[vi]); self.setState({ v2View: null, photoIdx: back < 0 ? pIdx : back }); },
+          setEl: function (el) { if (el) v2ViewerBind(self, el, stills.length); }, noMenu: function (e) { if (e && e.preventDefault) e.preventDefault(); } };
+      })(),
+      photoSoon: !!st.photoSoon && !photo, hasPhoto: !!photo || !st.photoSoon, soonLabel: 'Photo coming soon. ' + (st.address || st.name),
       hasLookFor: !!st.lookFor, hasAddress: !!st.address, address: st.address || '', hasMore: !!(st.siteNote || st.more),
       hasThumbs: photos.length > 1,
       thumbs: photos.map(function (ph, i) {
