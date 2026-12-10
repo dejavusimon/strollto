@@ -6336,7 +6336,12 @@ class Component extends DCLogic {
       base: MAP_BASE, w: P.bare ? Number(P.frameWidth || 375) : 375, h: mapH, sheetH: sheetH, focus: focus,
       strolls: MAP_STROLLS.filter(function (r) { return shownR(r) || (selR && r.id === selR.id); }).map(function (r) { return { id: r.id, lat: r.lat, lon: r.lon, count: r.count, pilot: r.pilot, tag: r.pilot ? 'Guided walk' : '', far: r.transit.far, stops: r.stops, route: r.route || null, done: (S.history || []).some(function (f) { return f.strollId === r.id; }) }; }), // V3.5: finished strolls get a green check, like the List
       layers: { lines: mL.lines, cars: mL.cars, bus: mL.bus, hoods: mL.hoods, order: mL.order, marks: mL.marks }, stepFree: !!mL.stepFree, landmarks: MAP_LANDMARKS,
-      rowRef: function (el) { if (!el) return; var h = el.getBoundingClientRect().height; if (h && Math.abs(h - ((self.state && self.state.mapRowH) || 44)) > 1) self.setState({ mapRowH: h }); },
+      rowRef: function (el) {
+        var read = function () { if (!el || !el.isConnected) return; var h = el.getBoundingClientRect().height; if (h && Math.abs(h - ((self.state && self.state.mapRowH) || 44)) > 1) self.setState({ mapRowH: h }); };
+        if (!el) { if (self._rowRO) { self._rowRO.disconnect(); self._rowRO = null; } return; }
+        read();
+        if (window.ResizeObserver && !self._rowRO) { self._rowRO = new ResizeObserver(read); self._rowRO.observe(el); }
+      },
       // V4 (9 Dec): stop counts on the pins only once zoomed in more than 20% past the opening view
       numMpp: mapFit(MAP_HOME_BOX, mapH, MAP_SHEET, 'p-home').mpp / 1.2,
       maxMpp: mapFit(MAP_CITY_BOX, mapH, 0, 'max').mpp * 1.15, // can't zoom out much past the whole city
@@ -8157,8 +8162,9 @@ class Component extends DCLogic {
   Component.prototype.renderVals = function () {
     var on = !!(this.props && this.props.v2);
     // V4 (9 Dec): the Map sheet opens showing just Start from a station and Strolls near me (measured, so the buttons stay above the nav bar when their labels wrap on a narrow phone); pull up for the list
-    var rowH = (this.state && this.state.mapRowH) || 44;
-    MAP_TOP = on ? 76 : 180; MAP_SHEET = on ? Math.round(108 + rowH) : 200;
+    var rowH = (this.state && this.state.mapRowH) || 44, P2 = this.props || {};
+    var navB = P2.bare ? Math.max(0, Math.round(Number(P2.insetBottom || 0) - Number(P2.sysBottom || 0))) : 14; // the tab bar's lift above the bottom edge (same as v2's navB)
+    MAP_TOP = on ? 76 : 180; MAP_SHEET = on ? Math.round(108 + rowH + navB) : 200;
     var r = base.apply(this, arguments);
     if (!on) {
       r.v2 = v2Off(r);
