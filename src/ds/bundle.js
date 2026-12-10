@@ -516,7 +516,7 @@
         kids.push(h('text', { key: 'sn' + i, className: cx('st-cmap-strlabel', st.major && 'is-major'), x: mx, y: my, transform: 'rotate(' + ang.toFixed(1) + ' ' + mx.toFixed(1) + ' ' + my.toFixed(1) + ')' }, st.name));
       });
     }
-    // V4 landmarks: line drawings standing on their real spot (the drawing's base sits on the point), each on a white card,
+    // V4 landmarks: line drawings standing on their real spot (the drawing's base sits on the point), the drawings themselves carry a white infill,
     // drawn above the stroll pins and the TTC lines (pushed after them, below), never tappable.
     // Far out they shrink and the less central ones give way, so downtown doesn't pile up; names appear once zoomed in.
     var lmKids = [];
@@ -528,7 +528,6 @@
         lmPut.push(q);
         lmKids.push(h('g', { key: 'lm' + m.id, className: 'st-cmap-lm', role: 'img', 'aria-label': 'Landmark: ' + m.name },
           h('title', null, m.name),
-          h('rect', { className: 'st-cmap-lmcard', x: q[0] - lmS / 2 - 3, y: q[1] - lmS - 3, width: lmS + 6, height: lmS + 6, rx: 6 }),
           h('image', { href: m.src, x: q[0] - lmS / 2, y: q[1] - lmS, width: lmS, height: lmS, preserveAspectRatio: 'xMidYMax meet' }),
           lmName ? h('text', { className: 'st-cmap-lmlabel', x: q[0], y: q[1] + 8 }, m.name) : null));
       });
