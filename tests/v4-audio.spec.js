@@ -24,7 +24,7 @@ test('Bloor West stop: Listen reads the story, the buddy talks in the corner, Pa
   await listen.click(); await page.waitForTimeout(300);
   // V4 (10 Dec): the first Listen asks who walks with you first (Moose preselected), then the story starts
   await expect(page.getByRole('heading', { name: 'Pick your walk buddy' })).toBeVisible();
-  await page.getByRole('button', { name: 'Walk with Moose' }).click(); await page.waitForTimeout(400);
+  await page.getByRole('button', { name: 'Walk with Moose', exact: true }).click(); await page.waitForTimeout(400);
   expect((await page.evaluate(() => window.__said))[0]).toMatch(/^Stop 1 of 10\. Runnymede Collegiate Institute\./);
   await expect(page.getByRole('group', { name: /Moose is reading Stop 1/ })).toBeVisible();
   // automated tests run with the buddy off, so the corner shows the controls without the buddy's face
