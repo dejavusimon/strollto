@@ -6303,6 +6303,7 @@ class Component extends DCLogic {
     var stationOk = function (s) { return !mL.stepFree || CITY_GEO.elev[stNorm(s.name)] === 'Yes'; };
     var sheetFull = !!S.sheetFull;
     var sheetH = sheetFull ? mapH - 8 : mOpen ? mapH - MAP_TOP - 40 : MAP_SHEET;
+    var ctlBusyB = P.v2 ? (P.bare ? Math.max(0, Math.round(Number(P.insetBottom || 0) - Number(P.sysBottom || 0))) : 14) + 60 + 12 : 16; // above the phone's tab bar (60 px + its lift)
     var mStation = mStationName ? MAP_STATIONS.filter(function (s) { return s.name === mStationName; })[0] || null : null;
     var selR = mSel ? MAP_BY[mSel] || null : null;
     var mapSet = function (patch) { if (!('locAt' in patch)) patch = Object.assign({ locAt: null }, patch); self.setState(patch); };
@@ -6448,7 +6449,8 @@ class Component extends DCLogic {
         if (self.sheetTouchTop && el.scrollTop <= 0 && dy > 90 && (full || (self.state && self.state.mapOpen))) { self.sheetTouchY = null; self.setState({ sheetFull: false, mapOpen: false }); }
         else if (!full && dy < -30) { self.sheetTouchY = null; self.setState({ sheetFull: true, mapOpen: true, mapPanel: false }); }
       },
-      lyrBottom: (S.mapBusy ? 16 : sheetH + 12) + 'px', lyrPopBottom: (S.mapBusy ? 16 : sheetH + 12) + 60 + 'px',
+      // V4 (10 Dec): while the drawer is away, the Layers and locate buttons sit just above the tab bar, never under it
+      lyrBottom: (S.mapBusy ? ctlBusyB : sheetH + 12) + 'px', lyrPopBottom: (S.mapBusy ? ctlBusyB : sheetH + 12) + 60 + 'px',
       lyrPopTop: (S.mapBusy ? 12 : MAP_TOP + 12) + 56 + 'px', lyrPopMaxH: Math.max(220, mapH - (S.mapBusy ? 12 : MAP_TOP + 12) - 56 - (S.mapBusy ? 16 : sheetH) - 24) + 'px',
       ctrlTop: (S.mapBusy ? 12 : MAP_TOP + 12), btnTop: (S.mapBusy ? 12 : MAP_TOP + 12) + 'px', sheetT: S.mapBusy ? 'translateY(105%)' : 'none',
       // operating the map hides the bars and the drawer; they stay away until a single tap on the map brings them back
