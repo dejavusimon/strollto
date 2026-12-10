@@ -14,6 +14,9 @@ test('first opening: the buddy offers a tour; Not now still asks for location; n
   await expect(card(page).getByRole('button', { name: 'Back' })).toHaveCount(0);
   await card(page).getByRole('button', { name: 'Not now' }).click(); await page.waitForTimeout(500);
   await expect(card(page)).toHaveCount(0);
+  // V4 (10 Dec): the tour ends by asking who walks with you (Moose preselected)
+  await expect(page.getByRole('heading', { name: 'Pick your walk buddy' })).toBeVisible();
+  await page.getByRole('button', { name: 'Walk with Moose' }).click(); await page.waitForTimeout(400);
   await expect(page.locator('#v2f-h')).toHaveText('Featured');
   // Featured comes first and is 10% taller (252 px)
   const h = await page.locator('.v2f-track > div').first().evaluate((el) => el.getBoundingClientRect().height);

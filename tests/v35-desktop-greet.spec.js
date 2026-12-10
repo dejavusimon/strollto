@@ -28,6 +28,7 @@ test('drawn phone on a computer: greets on first opening; Me switches back to th
   await page.screenshot({ path: '/tmp/shots/phone-greet.png' });
   await page.locator('.v2tour-card').getByRole('button', { name: 'Not now' }).click(); await page.waitForTimeout(500);
   const nn = page.locator('.v2tour-card').getByRole('button', { name: 'Not now' }); if (await nn.count()) { await nn.click(); await page.waitForTimeout(400); }
+  const pick = page.getByRole('button', { name: 'Walk with Moose' }); if (await pick.count()) { await pick.click(); await page.waitForTimeout(400); } // V4: the buddy picker ends the tour
   await page.locator('.v2nav').getByRole('button', { name: 'Me' }).click(); await page.waitForTimeout(800);
   await page.getByRole('button', { name: 'See the website' }).click(); await page.waitForTimeout(1500);
   await expect(page).toHaveURL(/view=computer/);
