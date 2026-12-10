@@ -46,7 +46,7 @@ test('Swipe sideways on the photo for the next and previous one; tap it for full
   await swipe(120, 300); await swipe(120, 300); expect(await idx(page)).toBe(0);
   await hero.tap(); await page.waitForTimeout(400);
   await expect(dlg).toBeVisible(); await expect(dlg.locator('.v2vw-count')).toHaveText('1 of 6');
-  expect(await dlg.locator('video').count()).toBe(1); expect(await dlg.locator('video').getAttribute('controls')).not.toBeNull();
+  expect(await dlg.locator('video').count()).toBe(1); expect(await dlg.locator('video').evaluate(v => v.muted && v.loop)).toBe(true);
   await page.getByRole('button', { name: 'Close photos' }).click(); await expect(dlg).toHaveCount(0);
   await ctx.close();
 });

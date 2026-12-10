@@ -13,22 +13,17 @@ async function toStop5(page) {
 }
 const vid = (page) => page.evaluate(() => { const v = document.querySelector('video'); return v && { src: (v.getAttribute('src') || '').split('/').pop(), paused: v.paused, muted: v.muted, loop: v.loop }; });
 
-test('The clip is the first tile and plays muted in the hero; sound and photos are a tap away', async ({ browser }) => {
+test('The clip is the first tile and plays silently in the hero; photos are a tap away', async ({ browser }) => {
   const ctx = await browser.newContext(phone); const page = await ctx.newPage();
   await toStop5(page); await page.waitForTimeout(800);
   let v = await vid(page); expect(v.src).toMatch(/\.mp4$/); expect(v.muted).toBe(true);
   await expect(page.getByRole('button', { name: /^Play the video, 1 of 3/ })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByText(/^Video: .*\(1 of 3\)/)).toBeVisible();
-  await page.getByRole('button', { name: 'Turn the clip’s sound on' }).click();
-  expect((await vid(page)).muted).toBe(false);
+  await expect(page.getByRole('button', { name: /sound/i })).toHaveCount(0);   // clips are always silent: the buddy's story plays through them
   await page.getByRole('button', { name: /^Show photo 2 of 3/ }).click();
   expect(await vid(page)).toBeNull();   // a photo again
   await page.getByRole('button', { name: /^Play the video, 1 of 3/ }).click();
   expect((await vid(page)).src).toMatch(/\.mp4$/);
-  // chips stay on the hero, above the thumbnail strip
-  const chip = await page.getByRole('button', { name: /Turn the clip’s sound/ }).boundingBox();
-  const strip = await page.getByRole('group', { name: 'More photos of this stop' }).boundingBox();
-  expect(chip.y + chip.height).toBeLessThanOrEqual(strip.y + 1);
   await ctx.close();
 });
 
