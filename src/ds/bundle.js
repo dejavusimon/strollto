@@ -29,6 +29,8 @@
     route: ['M6 21a2 2 0 1 0 0-4 2 2 0 0 0 0 4z', 'M18 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4z', 'M6 17v-6a3 3 0 0 1 3-3h1', 'M18 7v6a3 3 0 0 1-3 3h-1'],
     audio: ['M4 9.5h3.5L12 6v12l-4.5-3.5H4z', 'M15.5 9a4 4 0 0 1 0 6', 'M18 6.5a7.5 7.5 0 0 1 0 11'],
     play: ['M8 5.5v13l10.5-6.5z'],
+    speaker: ['M4 10v4h4l5 4V6L8 10z', 'M16 9a4 4 0 0 1 0 6', 'M18.5 6.5a7.5 7.5 0 0 1 0 11'],
+    mute: ['M4 10v4h4l5 4V6L8 10z', 'M16 9l5 6', 'M21 9l-5 6'],
     globe: ['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', 'M3 12h18', 'M12 3c2.4 2.6 3.6 5.6 3.6 9s-1.2 6.4-3.6 9c-2.4-2.6-3.6-5.6-3.6-9S9.6 5.6 12 3z'],
     star: ['M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z'],
     'star-filled': ['M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z'],
@@ -164,8 +166,17 @@
       h('rect', { key: 's', className: 'st-photo-sky', x: 0, y: 0, width: 160, height: 120 }),
     ].concat(scene.map(function (s, i) { return h(s[0], Object.assign({ key: i }, s[1])); }),
       [h('rect', { key: 'g', className: 'st-photo-ground', x: 0, y: 98, width: 160, height: 22 })]);
-    var inner = props.src
-      ? h('img', { src: props.src, alt: props.alt || '', style: { width: '100%', height: '100%', objectFit: 'cover', display: 'block' } })
+    var fit = { width: '100%', height: '100%', objectFit: 'cover', display: 'block' };
+    // a portrait clip in a landscape slot: shown whole, never stretched, with white bars either side
+    var vfit = props.fit === 'contain' ? Object.assign({}, fit, { objectFit: 'contain', background: 'var(--surface-card, #fff)' }) : fit;
+    // V4: a short clip in place of the photo. Muted and playing inline by default; `sound` unmutes; `loop` for a backdrop; `still` shows the poster only (reduced motion)
+    var inner = props.video
+      ? h('video', { key: props.video, src: props.still ? undefined : props.video, poster: props.poster || undefined, autoPlay: !props.still, muted: !props.sound, loop: !!props.loop,
+          playsInline: true, controls: false, disablePictureInPicture: true, preload: props.still ? 'none' : 'auto', 'aria-label': props.alt || '', style: vfit,
+          onEnded: props.onEnded, ref: function (el) { if (el) { el.muted = !props.sound; if (!props.still && el.paused) { var pr = el.play(); if (pr && pr.catch) pr.catch(function () {}); } } } },
+          props.captions ? h('track', { kind: 'captions', src: props.captions, srcLang: 'en', label: 'English', default: true }) : null)
+      : props.src
+      ? h('img', { src: props.src, alt: props.alt || '', style: fit })
       : h('svg', { viewBox: '0 0 160 120', preserveAspectRatio: 'xMidYMid slice', role: 'img', 'aria-label': props.alt || 'Photo' }, kids);
     return h('div', { className: cx('st-photo', props.className) }, inner);
   }
